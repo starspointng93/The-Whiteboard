@@ -2,8 +2,8 @@
 // APPLICATION CONSTANTS
 // ============================================================================
 
-import { Size } from "./common";
-import { IBrushTool, IShapeTool, ITextTool, IEraserTool } from "./tools";
+import type { Size } from "./common";
+import type { IBrushTool, IShapeTool, ITextTool, IEraserTool } from "./tools";
 
 // Canvas defaults
 export const DEFAULT_CANVAS_SIZE: Size = { width: 1920, height: 1080 };
