@@ -1,0 +1,88 @@
+---
+globs: *.ts,*.tsx
+---
+
+# TypeScript Standards
+
+## Type Imports
+
+- **ALWAYS** use `import type` for TypeScript type-only imports
+- This ensures better tree-shaking and clearer separation between types and runtime code
+
+```typescript
+// ✅ CORRECT
+import type { IUser, IProject, ID } from "../types";
+import { createSlice } from "@reduxjs/toolkit";
+
+// ❌ INCORRECT
+import { IUser, IProject, ID, createSlice } from "../types";
+```
+
+## String Literals
+
+- **ALWAYS** use double quotes `"` for strings
+- Consistent with project configuration
+
+```typescript
+// ✅ CORRECT
+const message = "Hello world";
+type Status = "pending" | "completed";
+
+// ❌ INCORRECT
+const message = "Hello world";
+type Status = "pending" | "completed";
+```
+
+## Arrow Functions
+
+- **ALWAYS** wrap single parameters in parentheses for consistency
+
+```typescript
+// ✅ CORRECT
+array.filter((item) => item.active);
+array.map((item) => item.name);
+
+// ❌ INCORRECT
+array.filter((item) => item.active);
+```
+
+## Import Formatting
+
+- Use multiline imports for better readability when importing multiple items
+- Keep related imports grouped
+
+```typescript
+// ✅ CORRECT - Multiple imports
+import type {
+  ICanvasState,
+  ICanvasElement,
+  ID,
+  Position,
+  DEFAULT_ZOOM,
+} from "../../types";
+
+// ✅ CORRECT - Single import
+import type { IUser } from "../types";
+```
+
+## Type Safety
+
+- Avoid `any` types
+- Use proper generic constraints
+- Define clear interfaces for complex objects
+
+```typescript
+// ✅ CORRECT
+interface ApiResponse<T> {
+  success: boolean;
+  data?: T;
+  error?: string;
+}
+
+// ❌ INCORRECT
+interface ApiResponse {
+  success: boolean;
+  data?: any;
+  error?: string;
+}
+```

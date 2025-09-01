@@ -1,0 +1,65 @@
+---
+alwaysApply: true
+---
+
+# Import Standards
+
+## Import Order
+
+1. External libraries (React, Redux, etc.)
+2. Type imports from external libraries
+3. Internal types from types folder
+4. Internal constants from constants folder
+5. Internal utilities and hooks
+6. Relative imports
+
+```typescript
+// ✅ CORRECT Import Order
+import { createSlice } from "@reduxjs/toolkit";
+import type { PayloadAction } from "@reduxjs/toolkit";
+import type { ICanvasState, ID, Position } from "../../types";
+import { DEFAULT_ZOOM } from "../../constants";
+import { generateId } from "../../utils/canvas";
+import { useCanvas } from "../../hooks/useCanvas";
+import type { LocalComponentProps } from "./types";
+```
+
+## Type vs Runtime Imports
+
+- **ALWAYS** use `import type` for TypeScript types
+- Separate type imports from runtime imports
+
+```typescript
+// ✅ CORRECT
+import { createSlice } from "@reduxjs/toolkit";
+import type { PayloadAction } from "@reduxjs/toolkit";
+
+// ❌ INCORRECT
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+```
+
+## Constants Import Pattern
+
+- Import constants from [src/constants/index.ts](mdc:src/constants/index.ts)
+- Never import constants from types folder
+
+```typescript
+// ✅ CORRECT
+import { DEFAULT_ZOOM, MAX_HISTORY_SIZE } from "../../constants";
+
+// ❌ INCORRECT
+import { DEFAULT_ZOOM } from "../../types/constants";
+```
+
+## Multiline Import Formatting
+
+- Use multiline imports for 4+ items
+- Keep related imports grouped
+
+```typescript
+// ✅ CORRECT - Multiple related types
+import type { ICanvasState, ICanvasElement, ID, Position } from "../../types";
+
+// ✅ CORRECT - Single import
+import type { IUser } from "../types";
+```

@@ -1,0 +1,58 @@
+---
+globs: *.tsx
+---
+
+# React Standards
+
+## React Imports
+
+- **DO NOT** import React in component files (React 17+ JSX Transform)
+- Only import React when using specific React APIs
+
+```typescript
+// ✅ CORRECT - No React import needed
+interface ButtonProps {
+  onClick: () => void;
+}
+
+const Button: React.FC<ButtonProps> = ({ onClick }) => {
+  return <button onClick={onClick}>Click me</button>;
+};
+
+// ✅ CORRECT - Import React only when needed
+import { useState, useEffect } from "react";
+```
+
+## Component Structure
+
+- Use functional components with TypeScript interfaces
+- Props interface should be clearly defined above component
+
+```typescript
+// ✅ CORRECT
+interface ToolbarProps {
+  onToolChange: (tool: string) => void;
+  currentTool: string;
+}
+
+const Toolbar: React.FC<ToolbarProps> = ({ onToolChange, currentTool }) => {
+  return <div>{/* Component content */}</div>;
+};
+```
+
+## Hook Usage
+
+- Use proper dependency arrays in hooks
+- Memoize expensive calculations
+- Use proper React.memo when needed
+
+```typescript
+// ✅ CORRECT
+const memoizedValue = useMemo(() => {
+  return expensiveCalculation(data);
+}, [data]);
+
+useEffect(() => {
+  fetchData();
+}, [id]); // Proper dependencies
+```

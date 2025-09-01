@@ -1,0 +1,112 @@
+---
+description: Whiteboard application architecture and data flow
+---
+
+# Whiteboard Application Architecture
+
+## Core Features Overview
+
+This is a collaborative drawing board system built with ReactJS and KonvaJS.
+
+### Main Features
+
+1. **Project Management** - Create, save, and manage multi-page drawing projects
+2. **Canvas Drawing** - Multiple drawing tools (brush, shapes, text, eraser)
+3. **User Authentication** - Basic login system with demo credentials
+4. **Canvas Controls** - Zoom, pan, grid, selection, undo/redo
+5. **Media Handling** - Drag and drop images with transformation
+
+## State Management Architecture
+
+### Redux Store Structure
+
+The application uses Redux Toolkit with feature-based slices:
+
+- **Auth Slice** ([src/features/auth/reducer.ts](mdc:src/features/auth/reducer.ts))
+
+  - User authentication state
+  - Login/logout actions
+  - Loading and error states
+
+- **Projects Slice** ([src/features/projects/reducer.ts](mdc:src/features/projects/reducer.ts))
+
+  - Project CRUD operations
+  - Current project management
+  - Project list state
+
+- **Canvas Slice** ([src/features/canvas/reducer.ts](mdc:src/features/canvas/reducer.ts))
+
+  - Viewport controls (zoom, pan)
+  - Element selection
+  - Drawing states
+  - Grid settings
+
+- **Tools Slice** ([src/features/tools/reducer.ts](mdc:src/features/tools/reducer.ts))
+
+  - Current tool selection
+  - Tool-specific settings (brush, shape, text, eraser)
+  - Tool configurations
+
+- **History Slice** ([src/features/history/reducer.ts](mdc:src/features/history/reducer.ts))
+
+  - Undo/redo functionality
+  - Command pattern implementation
+  - History size management
+
+- **UI Slice** ([src/features/ui/reducer.ts](mdc:src/features/ui/reducer.ts))
+  - Panel visibility
+  - Theme management
+  - Notifications
+  - Fullscreen state
+
+## Data Models
+
+### Core Types
+
+- **IProject** - Project with multiple pages
+- **IPage** - Individual canvas page with elements
+- **ICanvasElement** - Union type for all drawable elements
+- **IBrushElement, IShapeElement, ITextElement, IImageElement** - Specific element types
+
+### Canvas Elements
+
+All canvas elements extend `IBaseElement` with common properties:
+
+- Position, rotation, opacity
+- Visibility, lock state
+- Z-index for layering
+- Creation/update timestamps
+
+## Component Architecture
+
+### Main Components
+
+- **Canvas** ([src/components/Canvas/](mdc:src/components/Canvas/)) - KonvaJS canvas implementation
+- **Toolbar** ([src/components/Toolbar/](mdc:src/components/Toolbar/)) - Drawing tools interface
+- **ProjectManager** ([src/components/ProjectManager/](mdc:src/components/ProjectManager/)) - Project management UI
+
+### Pages
+
+- **Workspace** ([src/pages/workspace.tsx](mdc:src/pages/workspace.tsx)) - Main drawing interface
+
+## Utility Functions
+
+### Canvas Utilities ([src/utils/canvas.ts](mdc:src/utils/canvas.ts))
+
+- Distance calculations
+- Point-in-rectangle detection
+- ID generation
+
+### Geometry Utilities ([src/utils/geometry.ts](mdc:src/utils/geometry.ts))
+
+- Point rotation
+- Bounding box calculations
+
+## Constants and Configuration
+
+All application constants are centralized in [src/constants/index.ts](mdc:src/constants/index.ts):
+
+- Default canvas settings
+- Tool configurations
+- UI dimensions
+- Keyboard shortcuts

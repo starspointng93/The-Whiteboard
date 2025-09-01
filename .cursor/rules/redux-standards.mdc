@@ -1,0 +1,60 @@
+---
+globs: **/features/**/*.ts
+---
+
+# Redux Standards
+
+## Slice Structure
+
+- Use Redux Toolkit's `createSlice`
+- Export actions and reducer separately
+- Use descriptive action names
+
+```typescript
+// ✅ CORRECT
+const authSlice = createSlice({
+  name: "auth",
+  initialState,
+  reducers: {
+    loginStart: (state) => {
+      state.isLoading = true;
+    },
+    loginSuccess: (state, action: PayloadAction<IUser>) => {
+      state.currentUser = action.payload;
+    },
+  },
+});
+
+export const { loginStart, loginSuccess } = authSlice.actions;
+export default authSlice.reducer;
+```
+
+## State Updates
+
+- Use Immer-style mutations (Redux Toolkit handles immutability)
+- Keep actions simple and focused
+
+```typescript
+// ✅ CORRECT
+addItem: (state, action: PayloadAction<Item>) => {
+  state.items.push(action.payload);
+},
+
+// ❌ INCORRECT (unnecessary spread in RTK)
+addItem: (state, action: PayloadAction<Item>) => {
+  return { ...state, items: [...state.items, action.payload] };
+},
+```
+
+## Import Patterns
+
+- Separate type imports from runtime imports
+- Import constants from constants folder
+
+```typescript
+// ✅ CORRECT
+import { createSlice } from "@reduxjs/toolkit";
+import type { PayloadAction } from "@reduxjs/toolkit";
+import type { IAuthState, IUser } from "../../types";
+import { DEFAULT_TIMEOUT } from "../../constants";
+```

@@ -17,7 +17,7 @@ import {
   DEFAULT_SHAPE_TOOL,
   DEFAULT_TEXT_TOOL,
   DEFAULT_ERASER_TOOL,
-} from "../../types";
+} from "../../constants";
 
 const initialState: IToolState = {
   currentTool: "brush",

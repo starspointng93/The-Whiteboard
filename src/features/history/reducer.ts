@@ -5,7 +5,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 import type { IHistoryState, ICanvasElement } from "../../types";
-import { MAX_HISTORY_SIZE } from "../../types";
+import { MAX_HISTORY_SIZE } from "../../constants";
 
 const initialState: IHistoryState = {
   past: [],

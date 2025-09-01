@@ -1,0 +1,68 @@
+---
+description: Development workflow and task management
+---
+
+# Development Workflow
+
+## Task Management
+
+The project follows a structured task breakdown documented in [TASK_LIST.md](mdc:TASK_LIST.md).
+
+### Current Phase Status
+
+- ✅ **Phase 1: Foundation & Core Infrastructure** - COMPLETED
+  - TypeScript types system
+  - Project folder structure
+  - Redux store architecture
+
+### Next Development Phases
+
+1. **Phase 2: Authentication & User Management**
+2. **Phase 3: Project Management UI**
+3. **Phase 4: Core Canvas Implementation**
+4. **Phase 5: Drawing Tools Implementation**
+
+## Coding Standards
+
+Follow the comprehensive coding standards documented in [CODING_STANDARDS.md](mdc:CODING_STANDARDS.md).
+
+### Key Standards
+
+- Use `import type` for all TypeScript type imports
+- Double quotes for all strings
+- Parentheses around arrow function parameters
+- No React imports in component files (React 17+ JSX Transform)
+- Feature-based folder organization
+
+## Development Guidelines
+
+### When Adding New Features
+
+1. Define types in appropriate [src/types/](mdc:src/types/) files
+2. Add constants to [src/constants/index.ts](mdc:src/constants/index.ts)
+3. Create Redux slice in [src/features/](mdc:src/features/) if needed
+4. Build components in feature-specific folders
+5. Add utility functions to [src/utils/](mdc:src/utils/)
+6. Create custom hooks in [src/hooks/](mdc:src/hooks/) if needed
+
+### Testing Strategy
+
+- Test reducers with different action types
+- Test component rendering and interactions
+- Test utility functions with edge cases
+- Test custom hooks behavior
+
+### Performance Considerations
+
+- Use `import type` for better tree-shaking
+- Memoize expensive calculations
+- Use proper React.memo when needed
+- Optimize Redux selectors
+
+## File Naming Conventions
+
+- Components: PascalCase (`Canvas.tsx`)
+- Utilities: camelCase (`canvasUtils.ts`)
+- Types: camelCase with `.d.ts` extension (`canvas.d.ts`)
+- Constants: camelCase (`index.ts`)
+- Reducers: camelCase (`reducer.ts`)

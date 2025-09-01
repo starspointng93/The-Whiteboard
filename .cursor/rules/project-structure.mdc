@@ -1,0 +1,58 @@
+---
+alwaysApply: true
+---
+
+# Project Structure Guide
+
+## Main Entry Points
+
+- Main application entry: [main.tsx](mdc:src/main.tsx)
+- App component: [App.tsx](mdc:src/App.tsx)
+- Routes configuration: [routes.tsx](mdc:src/routes.tsx)
+
+## Key Directories
+
+### Types System
+
+- All TypeScript types: [src/types/](mdc:src/types/)
+- Main type exports: [src/types/index.ts](mdc:src/types/index.ts)
+- Common base types: [src/types/common.d.ts](mdc:src/types/common.d.ts)
+
+### Redux Store
+
+- Store configuration: [src/app/store.ts](mdc:src/app/store.ts)
+- Feature slices: [src/features/](mdc:src/features/)
+- Auth feature: [src/features/auth/reducer.ts](mdc:src/features/auth/reducer.ts)
+- Canvas feature: [src/features/canvas/reducer.ts](mdc:src/features/canvas/reducer.ts)
+- Tools feature: [src/features/tools/reducer.ts](mdc:src/features/tools/reducer.ts)
+
+### Components
+
+- Reusable components: [src/components/](mdc:src/components/)
+- Canvas components: [src/components/Canvas/](mdc:src/components/Canvas/)
+- Toolbar components: [src/components/Toolbar/](mdc:src/components/Toolbar/)
+- Project management: [src/components/ProjectManager/](mdc:src/components/ProjectManager/)
+
+### Constants
+
+- All application constants: [src/constants/index.ts](mdc:src/constants/index.ts)
+- Default tool settings, UI dimensions, keyboard shortcuts
+
+### Utilities
+
+- Utility functions: [src/utils/](mdc:src/utils/)
+- Canvas utilities: [src/utils/canvas.ts](mdc:src/utils/canvas.ts)
+- Geometry utilities: [src/utils/geometry.ts](mdc:src/utils/geometry.ts)
+
+### Custom Hooks
+
+- React hooks: [src/hooks/](mdc:src/hooks/)
+- Canvas hook: [src/hooks/useCanvas.ts](mdc:src/hooks/useCanvas.ts)
+
+## File Organization Rules
+
+- Group by feature, not by file type
+- Use index.ts files for clean exports
+- Keep related files together
+- Use PascalCase for components: `Canvas.tsx`
+- Use camelCase for utilities: `canvasUtils.ts`

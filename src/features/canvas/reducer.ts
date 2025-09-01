@@ -5,7 +5,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 import type { ICanvasState, ICanvasElement, ID, Position } from "../../types";
-import { DEFAULT_ZOOM } from "../../types";
+import { DEFAULT_ZOOM } from "../../constants";
 
 const initialState: ICanvasState = {
   currentPageId: null,
