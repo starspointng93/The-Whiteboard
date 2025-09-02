@@ -13,3 +13,4 @@ export interface IExportOptions {
   pages?: ID[]; // specific pages to export
   includeBackground?: boolean;
 }
+

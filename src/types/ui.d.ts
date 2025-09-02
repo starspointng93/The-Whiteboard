@@ -20,3 +20,4 @@ export interface INotification {
   duration?: number;
   timestamp: Timestamp;
 }
+

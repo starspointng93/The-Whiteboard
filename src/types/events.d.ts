@@ -20,3 +20,4 @@ export interface IKeyboardEvent {
   altKey: boolean;
   metaKey: boolean;
 }
+

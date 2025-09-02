@@ -47,3 +47,4 @@ export interface ITextTool {
 export interface IEraserTool {
   size: number;
 }
+
