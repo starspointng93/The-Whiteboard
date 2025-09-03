@@ -1,5 +1,5 @@
 ---
-description: Storage service standards and localStorage usage
+alwaysApply: true
 ---
 
 # Storage Service Standards

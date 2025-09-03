@@ -1,3 +1,320 @@
+---
+alwaysApply: true
+---
+
+# UI Design Standards
+
+## Design System Overview
+
+- **Primary Target**: Desktop users (1200px+ screens)
+- **Secondary**: Mobile responsive for accessibility
+- **Design Language**: Modern, clean, professional
+- **Color Scheme**: Light mode with blue primary, red secondary
+
+## Color Palette
+
+### Primary Colors
+
+- **Primary**: #1976d2 (Blue) - Main actions, headers, links
+- **Primary Light**: #42a5f5 - Hover states, accents
+- **Primary Dark**: #1565c0 - Active states, emphasis
+
+### Secondary Colors
+
+- **Secondary**: #dc004e (Red) - Alerts, avatars, highlights
+- **Secondary Light**: #ff5983 - Light alerts, backgrounds
+- **Secondary Dark**: #9a0036 - Error states, warnings
+
+### Neutral Colors
+
+- **Background Default**: #fafafa - Page backgrounds
+- **Background Paper**: #ffffff - Card, modal backgrounds
+- **Text Primary**: #212121 - Main text content
+- **Text Secondary**: #757575 - Supporting text, captions
+
+## Typography Scale
+
+### Headings (Desktop Optimized)
+
+```typescript
+// H1 - Page titles
+fontSize: { xs: "2rem", sm: "2.25rem", md: "2.5rem" }
+fontWeight: 600
+
+// H2 - Section headers
+fontSize: { xs: "1.75rem", sm: "2rem", md: "2.25rem" }
+fontWeight: 600
+
+// H3 - Subsection headers
+fontSize: { xs: "1.5rem", sm: "1.75rem", md: "2rem" }
+fontWeight: 500
+
+// H4 - Component headers
+fontSize: { xs: "1.25rem", sm: "1.5rem", md: "1.75rem" }
+fontWeight: 500
+```
+
+### Body Text
+
+```typescript
+// Body 1 - Main content
+fontSize: { xs: "0.875rem", sm: "1rem", md: "1.125rem" }
+lineHeight: 1.6
+
+// Body 2 - Supporting text
+fontSize: { xs: "0.75rem", sm: "0.875rem", md: "1rem" }
+lineHeight: 1.5
+```
+
+## Spacing System
+
+### Base Unit: 8px
+
+```typescript
+// Spacing scale
+xs: 1 = 8px   // Tight spacing
+sm: 2 = 16px  // Normal spacing
+md: 3 = 24px  // Comfortable spacing
+lg: 4 = 32px  // Generous spacing (desktop default)
+xl: 6 = 48px  // Extra generous spacing
+```
+
+### Component Spacing
+
+```typescript
+// Cards and containers
+padding: { xs: 2, sm: 3, md: 4, lg: 5 }  // 16px → 40px
+
+// Page containers
+padding: { xs: 1, sm: 2, md: 3, lg: 4 }  // 8px → 32px
+
+// Element gaps
+gap: { xs: 1, sm: 2, md: 3 }  // 8px → 24px
+```
+
+## Component Standards
+
+### Cards
+
+```typescript
+// ✅ CORRECT - Professional card design
+<Card sx={{
+  borderRadius: 2,           // 16px rounded corners
+  boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
+  maxWidth: { xs: "100%", sm: 400, md: 450, lg: 500 },
+}}>
+  <CardContent sx={{ p: { xs: 3, sm: 4, md: 5 } }}>
+```
+
+### Buttons
+
+```typescript
+// ✅ CORRECT - Consistent button styling
+<Button
+  variant="contained"
+  sx={{
+    borderRadius: 2,         // 8px rounded
+    textTransform: "none",   // Natural case
+    fontWeight: 500,         // Medium weight
+    px: 3,                   // 24px horizontal padding
+    py: 1.5,                 // 12px vertical padding
+  }}
+>
+```
+
+### Form Fields
+
+```typescript
+// ✅ CORRECT - Form field styling
+<TextField
+  fullWidth
+  margin="normal"
+  sx={{
+    "& .MuiOutlinedInput-root": {
+      borderRadius: 2, // 8px rounded corners
+    },
+  }}
+/>
+```
+
+### Navigation
+
+```typescript
+// ✅ CORRECT - App bar styling
+<AppBar
+  position="static"
+  sx={{
+    backgroundColor: "background.paper",  // White background
+    color: "primary.main",               // Blue text
+    boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",  // Subtle shadow
+  }}
+>
+  <Toolbar sx={{ minHeight: { xs: 56, sm: 64 } }}>
+```
+
+## Layout Patterns
+
+### Centered Auth Forms
+
+```typescript
+<Box sx={{
+  display: "flex",
+  justifyContent: "center",
+  alignItems: "center",
+  minHeight: "100vh",
+  bgcolor: "background.default",
+  p: { xs: 2, sm: 3, md: 4 },
+}}>
+```
+
+### Workspace Container
+
+```typescript
+<Box sx={{
+  width: "100%",                            // Full width usage
+  p: { xs: 1, sm: 2, md: 3, lg: 4 },      // Responsive padding
+  height: "100%",
+}}>
+```
+
+### Full-Height Layout
+
+```typescript
+<Box
+  sx={{
+    display: "flex",
+    flexDirection: "column",
+    height: "100vh", // Full viewport height
+  }}
+>
+  <AppBar /> // Fixed header
+  <Box sx={{ flex: 1 }}>
+    {" "}
+    // Flexible content area
+    {children}
+  </Box>
+</Box>
+```
+
+## Interactive States
+
+### Hover Effects
+
+```typescript
+// ✅ CORRECT - Subtle hover effects
+sx={{
+  "&:hover": {
+    backgroundColor: "action.hover",
+    transform: "translateY(-1px)",
+    boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
+  }
+}}
+```
+
+### Focus States
+
+```typescript
+// ✅ CORRECT - Clear focus indicators
+sx={{
+  "&:focus": {
+    outline: "2px solid",
+    outlineColor: "primary.main",
+    outlineOffset: "2px",
+  }
+}}
+```
+
+## Accessibility Standards
+
+### Color Contrast
+
+- Ensure 4.5:1 contrast ratio for normal text
+- Ensure 3:1 contrast ratio for large text
+- Use semantic colors (error, warning, success)
+
+### Touch Targets
+
+- Minimum 44px touch target size on mobile
+- Adequate spacing between interactive elements
+- Clear visual feedback for interactions
+
+### Typography
+
+- Readable font sizes (minimum 14px on mobile)
+- Sufficient line height (1.5-1.6)
+- Clear hierarchy with heading levels
+
+## Animation Guidelines
+
+### Subtle Transitions
+
+```typescript
+// ✅ CORRECT - Smooth transitions
+sx={{
+  transition: "all 0.2s ease-in-out",
+}}
+```
+
+### Loading States
+
+```typescript
+// ✅ CORRECT - Professional loading indicators
+<CircularProgress size={24} sx={{ color: "primary.main" }} />
+```
+
+### Interactive Elements
+
+#### Buttons and Actions
+
+- Use Material-UI button variants consistently
+- `contained` for primary actions
+- `outlined` for secondary actions
+- `text` for tertiary actions
+
+#### Form Validation
+
+- Provide real-time validation feedback
+- Show character counts for text inputs with limits
+- Use helper text for guidance and error messages
+
+#### Nested Interactive Elements
+
+- **ALWAYS** use `event.stopPropagation()` in nested clickable elements
+- Common pattern: Menu items inside cards, action buttons inside clickable containers
+- Prevents unwanted parent click handlers from firing
+
+```typescript
+// ✅ CORRECT - Menu actions don't trigger card click
+<Card onClick={handleCardClick}>
+  <Menu>
+    <MenuItem
+      onClick={(event) => {
+        event.stopPropagation(); // Prevents card click
+        handleAction();
+      }}
+    >
+      Action
+    </MenuItem>
+  </Menu>
+</Card>
+```
+
+#### Action Menus
+
+- Use consistent menu structure across components
+- Include "Open" action as first menu item for navigation
+- Group related actions together
+- Use appropriate icons for each action type
+- Apply `stopPropagation` to all menu item handlers
+
+## Dark Mode Considerations
+
+While currently light mode only, design with future dark mode in mind:
+
+- Use semantic color tokens instead of hardcoded values
+- Ensure sufficient contrast in both modes
+- Test component readability in both themes
+
 # UI Design Standards
 
 ## Design System Overview

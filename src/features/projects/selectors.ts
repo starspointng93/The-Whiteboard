@@ -11,6 +11,8 @@ export const selectProjectsState = (state: RootState) => state.projects;
 export const selectProjects = (state: RootState) => state.projects.projects;
 export const selectCurrentProject = (state: RootState) =>
   state.projects.currentProject;
+export const selectCurrentPageId = (state: RootState) =>
+  state.projects.currentPageId;
 export const selectProjectsLoading = (state: RootState) =>
   state.projects.isLoading;
 export const selectProjectsError = (state: RootState) => state.projects.error;
@@ -58,6 +60,25 @@ export const selectCurrentProjectPageByOrder = createSelector(
 export const selectCurrentProjectSortedPages = createSelector(
   [selectCurrentProjectPages],
   (pages) => [...pages].sort((a, b) => a.order - b.order)
+);
+
+// Current page selectors
+export const selectCurrentPage = createSelector(
+  [selectCurrentProject, selectCurrentPageId],
+  (currentProject, currentPageId) => {
+    if (!currentProject || !currentPageId) return null;
+    return (
+      currentProject.pages.find((page) => page.id === currentPageId) || null
+    );
+  }
+);
+
+export const selectCurrentPageIndex = createSelector(
+  [selectCurrentProjectSortedPages, selectCurrentPageId],
+  (sortedPages, currentPageId) => {
+    if (!currentPageId) return -1;
+    return sortedPages.findIndex((page) => page.id === currentPageId);
+  }
 );
 
 export const selectProjectsCount = createSelector(

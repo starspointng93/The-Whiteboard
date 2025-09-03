@@ -1,3 +1,195 @@
+---
+alwaysApply: true
+---
+
+# Event Handling Standards
+
+## Event Propagation Control
+
+### When to Use stopPropagation()
+
+**ALWAYS** use `event.stopPropagation()` when you have nested interactive elements to prevent unwanted parent event handlers from firing.
+
+### Common Scenarios
+
+#### 1. Menu Items in Cards
+
+```typescript
+// ✅ CORRECT - Menu items prevent card click
+const handleMenuAction = (event: React.MouseEvent) => {
+  event.stopPropagation(); // Prevents card click
+  handleMenuClose();
+  executeAction();
+};
+
+<Card onClick={handleCardClick}>
+  <Menu>
+    <MenuItem onClick={handleMenuAction}>Action</MenuItem>
+  </Menu>
+</Card>;
+```
+
+#### 2. Action Buttons in Cards
+
+```typescript
+// ✅ CORRECT - Action buttons prevent card click
+const handleActionButton = (event: React.MouseEvent) => {
+  event.stopPropagation(); // Prevents card click
+  performAction();
+};
+
+<Card onClick={handleCardClick}>
+  <IconButton onClick={handleActionButton}>
+    <EditIcon />
+  </IconButton>
+</Card>;
+```
+
+#### 3. Form Elements in Clickable Containers
+
+```typescript
+// ✅ CORRECT - Form inputs don't trigger container click
+const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  event.stopPropagation(); // Prevents container click
+  setValue(event.target.value);
+};
+
+<Box onClick={handleContainerClick}>
+  <TextField onChange={handleInputChange} />
+</Box>;
+```
+
+### Event Handler Patterns
+
+#### Standard Pattern for Nested Actions
+
+```typescript
+const handleNestedAction = (event: React.MouseEvent) => {
+  event.stopPropagation(); // 1. Stop propagation first
+  closeMenus(); // 2. Clean up UI state
+  executeAction(); // 3. Perform the action
+};
+```
+
+#### Menu Action Pattern
+
+```typescript
+const handleMenuAction = (event: React.MouseEvent) => {
+  event.stopPropagation(); // Prevent parent clicks
+  handleMenuClose(); // Close the menu
+  onAction(data); // Execute the action
+};
+```
+
+## Event Types
+
+### Click Events
+
+```typescript
+// For button clicks, menu items, card clicks
+const handleClick = (event: React.MouseEvent) => {
+  event.stopPropagation();
+  // Handle click
+};
+
+// For specific element types
+const handleButtonClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+  event.stopPropagation();
+  // Handle button click
+};
+```
+
+### Form Events
+
+```typescript
+// For input changes
+const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const value = event.target.value;
+  // Handle input change
+};
+
+// For form submissions
+const handleSubmit = (event: React.FormEvent) => {
+  event.preventDefault();
+  // Handle form submission
+};
+```
+
+## Common Mistakes
+
+### ❌ Missing stopPropagation
+
+```typescript
+// BAD - Menu action triggers card click too
+const handleMenuAction = () => {
+  handleMenuClose();
+  executeAction(); // Card click also fires!
+};
+```
+
+### ❌ Wrong Event Type
+
+```typescript
+// BAD - Wrong event type for click handler
+const handleClick = (event: React.ChangeEvent<HTMLInputElement>) => {
+  event.stopPropagation(); // TypeScript error!
+};
+```
+
+### ❌ Inconsistent Patterns
+
+```typescript
+// BAD - Some handlers stop propagation, others don't
+const handleEdit = (event: React.MouseEvent) => {
+  event.stopPropagation(); // ✅ Good
+  openEditModal();
+};
+
+const handleDelete = () => {
+  // ❌ Missing event parameter
+  openDeleteDialog(); // Will trigger parent click!
+};
+```
+
+## Best Practices
+
+### 1. Consistent Event Handling
+
+- All nested interactive elements should stop propagation
+- Use the same event handler pattern throughout the app
+- Include proper TypeScript event types
+
+### 2. Event Handler Structure
+
+```typescript
+const handleAction = (event: React.MouseEvent) => {
+  event.stopPropagation(); // Always first
+  // Clean up UI state (close menus, etc.)
+  // Execute the main action
+  // Handle side effects (navigation, etc.)
+};
+```
+
+### 3. Testing Event Propagation
+
+- Test that clicking nested elements doesn't trigger parent actions
+- Verify that card clicks still work when clicking empty areas
+- Ensure menu actions work correctly without side effects
+
+### 4. Documentation
+
+- Comment why stopPropagation is needed in complex cases
+- Document the expected event flow for nested interactions
+
+```typescript
+// Prevent card navigation when using menu actions
+const handleMenuAction = (event: React.MouseEvent) => {
+  event.stopPropagation(); // Prevents handleCardClick from firing
+  handleMenuClose();
+  executeAction();
+};
+```
+
 # Event Handling Standards
 
 ## Event Propagation Control

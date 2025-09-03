@@ -1,3 +1,128 @@
+---
+alwaysApply: true
+---
+
+# Grid Usage Standards
+
+## Material-UI Grid with Theme Integration
+
+### Correct Grid Usage
+
+```typescript
+// ✅ CORRECT - Use responsive grid settings from theme
+import { responsive } from "../theme";
+
+<Grid container spacing={responsive.spacing}>
+  {projects.map((project) => (
+    <Grid {...responsive.grid.projectCard} key={project.id}>
+      <ProjectCard project={project} />
+    </Grid>
+  ))}
+</Grid>;
+```
+
+### Grid Configuration in Theme
+
+```typescript
+// Theme configuration includes item: true
+responsive.grid = {
+  projectCard: {
+    item: true, // Required for Material-UI Grid
+    xs: 12, // 1 column on mobile
+    sm: 6, // 2 columns on tablet
+    md: 4, // 3 columns on small desktop
+    lg: 3, // 4 columns on desktop
+    xl: 2, // 6 columns on large desktop
+  },
+  content: {
+    item: true, // Required for Material-UI Grid
+    xs: 12, // Full width on mobile
+    sm: 6, // Half width on tablet
+    md: 4, // Third width on desktop
+    lg: 3, // Quarter width on large desktop
+  },
+};
+```
+
+### Common Mistakes
+
+```typescript
+// ❌ INCORRECT - Missing item prop
+<Grid xs={12} sm={6} md={4} lg={3}>
+  <ProjectCard />
+</Grid>
+
+// ❌ INCORRECT - Hardcoded breakpoints
+<Grid item xs={12} sm={6} md={4} lg={3}>
+  <ProjectCard />
+</Grid>
+
+// ❌ INCORRECT - Spread without item prop in theme
+<Grid {...{ xs: 12, sm: 6, md: 4, lg: 3 }}>
+  <ProjectCard />
+</Grid>
+```
+
+### TypeScript Error Resolution
+
+If you see this error:
+
+```
+Property 'item' does not exist on type 'IntrinsicAttributes & GridBaseProps'
+```
+
+**Solution:** Ensure your theme grid configuration includes `item: true`:
+
+```typescript
+// ✅ CORRECT - Theme includes item prop
+responsive.grid.projectCard = {
+  item: true, // This is required!
+  xs: 12,
+  sm: 6,
+  // ... other breakpoints
+};
+```
+
+### Grid Container vs Grid Item
+
+```typescript
+// ✅ CORRECT - Container and items
+<Grid container spacing={responsive.spacing}>
+  {items.map((item) => (
+    <Grid {...responsive.grid.projectCard} key={item.id}>
+      <ItemComponent />
+    </Grid>
+  ))}
+</Grid>
+
+// ❌ INCORRECT - Missing container
+<div>
+  {items.map((item) => (
+    <Grid {...responsive.grid.projectCard} key={item.id}>
+      <ItemComponent />
+    </Grid>
+  ))}
+</div>
+```
+
+### Responsive Behavior
+
+| Breakpoint       | Columns | Use Case       |
+| ---------------- | ------- | -------------- |
+| xs (0-599px)     | 1       | Mobile phones  |
+| sm (600-899px)   | 2       | Tablets        |
+| md (900-1199px)  | 3       | Small desktops |
+| lg (1200-1535px) | 4       | Desktop        |
+| xl (1536px+)     | 6       | Large screens  |
+
+### Best Practices
+
+1. **Always use theme grid settings** instead of hardcoded breakpoints
+2. **Include `item: true`** in theme grid configurations
+3. **Use `Grid container`** as the parent wrapper
+4. **Apply consistent spacing** with `spacing={responsive.spacing}`
+5. **Test responsive behavior** at all breakpoints
+
 # Grid Usage Standards
 
 ## Material-UI Grid with Theme Integration

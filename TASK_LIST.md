@@ -123,7 +123,8 @@ _Dependencies: Phase 1 & 2 completion_
 
 ### 3.2 Page Management Within Workspace
 
-- [ ] **TASK-010**: Create page management UI within workspace
+- [x] **TASK-010**: Create page management UI within workspace ✅
+
   - Page thumbnail sidebar/tabs within workspace
   - Add/remove page buttons in workspace
   - Page reordering functionality within current project
@@ -131,6 +132,13 @@ _Dependencies: Phase 1 & 2 completion_
   - **Estimated Time**: 3 hours
   - **Dependencies**: TASK-008
   - **Note**: Pages are managed within the workspace, not as separate routes
+
+- [x] **TASK-010-01**: Convert the pagenavigation hook to use global state ✅
+
+  - Convert the pagenavigation hook to use globalstate (redux)
+
+- [x] **TASK-010-02**: Update Duplicate Page Logic ✅
+  - To make duplicate page function working.
 
 ---
 

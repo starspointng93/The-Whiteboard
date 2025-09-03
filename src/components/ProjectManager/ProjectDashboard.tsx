@@ -100,7 +100,6 @@ const ProjectDashboard: React.FC = () => {
   };
 
   const handleDeleteProject = (project: IProject) => {
-    debugger;
     setSelectedProject(project);
     setDeleteDialogOpen(true);
   };

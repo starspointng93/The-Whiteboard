@@ -2,15 +2,23 @@
 // PAGE NAVIGATION HOOK
 // ============================================================================
 
-import { useState, useCallback } from "react";
-import { useDispatch } from "react-redux";
+import { useCallback } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import type { RootState } from "../app/store";
 import { useCurrentProject } from "./useCurrentProject";
 import {
   addPage,
   removePage,
   updatePage,
   reorderPages,
+  setCurrentPage,
+  duplicatePage,
 } from "../features/projects/reducer";
+import {
+  selectCurrentPageId,
+  selectCurrentPage,
+  selectCurrentPageIndex,
+} from "../features/projects/selectors";
 import type { ID } from "../types";
 
 /**
@@ -21,35 +29,20 @@ export const usePageNavigation = () => {
   const { currentProject, sortedPages, pageCount, hasProject } =
     useCurrentProject();
 
-  const [currentPageId, setCurrentPageId] = useState<ID | null>(null);
-
-  // Get current page or default to first page
-  const getCurrentPage = useCallback(() => {
-    if (!hasProject || !sortedPages.length) return null;
-
-    if (currentPageId) {
-      const page = sortedPages.find((p) => p.id === currentPageId);
-      if (page) return page;
-    }
-
-    // Default to first page
-    return sortedPages[0];
-  }, [hasProject, sortedPages, currentPageId]);
-
-  const currentPage = getCurrentPage();
-  const currentPageIndex = currentPage
-    ? sortedPages.findIndex((p) => p.id === currentPage.id)
-    : -1;
+  // Get current page state from Redux
+  const currentPageId = useSelector(selectCurrentPageId);
+  const currentPage = useSelector(selectCurrentPage);
+  const currentPageIndex = useSelector(selectCurrentPageIndex);
 
   // Navigation functions
   const goToPage = useCallback((pageId: ID) => {
-    setCurrentPageId(pageId);
+    dispatch(setCurrentPage(pageId));
   }, []);
 
   const goToPageByIndex = useCallback(
     (index: number) => {
       if (index >= 0 && index < sortedPages.length) {
-        setCurrentPageId(sortedPages[index].id);
+        dispatch(setCurrentPage(sortedPages[index].id));
       }
     },
     [sortedPages]
@@ -105,12 +98,9 @@ export const usePageNavigation = () => {
         })
       );
 
-      // If we deleted the current page, navigate to first page
-      if (pageId === currentPageId) {
-        goToFirstPage();
-      }
+      // Redux will automatically handle current page switching if deleted page was current
     },
-    [dispatch, currentProject, pageCount, currentPageId, goToFirstPage]
+    [currentProject, pageCount]
   );
 
   const updatePageTitle = useCallback(
@@ -125,15 +115,19 @@ export const usePageNavigation = () => {
         })
       );
     },
-    [dispatch, currentProject]
+    [currentProject]
   );
 
-  const duplicatePage = useCallback(
+  const duplicatePageAction = useCallback(
     (pageId: ID) => {
       if (!currentProject) return;
 
-      // TODO: Implement duplicate page functionality in reducer
-      console.log("Duplicate page:", pageId);
+      dispatch(
+        duplicatePage({
+          projectId: currentProject.id,
+          pageId,
+        })
+      );
     },
     [currentProject]
   );
@@ -149,7 +143,7 @@ export const usePageNavigation = () => {
         })
       );
     },
-    [dispatch, currentProject]
+    [currentProject]
   );
 
   // Helper booleans
@@ -175,7 +169,7 @@ export const usePageNavigation = () => {
     createNewPage,
     deletePage,
     updatePageTitle,
-    duplicatePage,
+    duplicatePage: duplicatePageAction,
     reorderPageList,
 
     // Helper booleans

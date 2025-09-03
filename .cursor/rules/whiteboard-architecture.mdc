@@ -1,3 +1,237 @@
+---
+alwaysApply: true
+---
+
+# Whiteboard Application Architecture
+
+## Core Concepts
+
+### Project vs Page vs Workspace
+
+**Project:**
+
+- A complete whiteboard presentation/document
+- Contains multiple pages (like PowerPoint slides)
+- Managed in Projects Dashboard (`/projects`)
+- Has metadata: title, description, owner, timestamps
+
+**Page:**
+
+- Individual canvas/slide within a project
+- Contains drawing elements, background, size settings
+- Managed within Workspace (`/workspace`)
+- User navigates between pages using tabs/thumbnails in workspace
+
+**Workspace:**
+
+- Editing environment for the current project
+- Shows one page at a time for editing
+- Provides page navigation within current project
+- Contains drawing tools, canvas, page management
+
+## Data Flow Architecture
+
+### State Management
+
+```typescript
+// Redux Store Structure
+{
+  projects: {
+    projects: IProject[],           // All user projects
+    currentProject: IProject | null, // Currently open project
+    isLoading: boolean,
+    error: string | null
+  },
+  canvas: {
+    currentPageId: string | null,   // Which page is being edited
+    elements: ICanvasElement[],     // Elements on current page
+    // ... canvas state
+  }
+}
+```
+
+### Project Structure
+
+```typescript
+interface IProject {
+  id: string;
+  title: string;
+  description?: string;
+  ownerId: string;
+  pages: IPage[]; // Multiple pages within project
+  createdAt: number;
+  updatedAt: number;
+  thumbnail?: string; // Preview from first page
+}
+
+interface IPage {
+  id: string;
+  title: string; // "Slide 1", "Introduction", etc.
+  projectId: string; // Parent project
+  elements: ICanvasElement[]; // Drawing elements on this page
+  background: Color;
+  size: Size;
+  order: number; // Page order within project
+  createdAt: number;
+  updatedAt: number;
+}
+```
+
+## Navigation Architecture
+
+### Route Structure
+
+```
+/projects    → Projects Dashboard (manage all projects)
+/workspace   → Workspace (edit current project's pages)
+```
+
+**No routes for individual pages** - pages are managed within workspace using:
+
+- Page tabs/thumbnails
+- Page navigation controls
+- Page switching within same route
+
+### User Flow
+
+```
+1. /projects → Browse projects, see project cards with page counts
+2. Click project → Navigate to /workspace with that project loaded
+3. /workspace → Edit pages within current project
+   - Switch between pages using tabs
+   - Add/remove pages within project
+   - Use drawing tools on current page
+4. Return to /projects → Manage different projects
+```
+
+## Component Architecture
+
+### Projects Dashboard (`/projects`)
+
+```
+ProjectsPage
+├── AppLayout (with navigation)
+└── ProjectDashboard
+    ├── Project Controls (sort, create)
+    ├── ProjectCard[] (shows page count per project)
+    └── CreateProjectModal
+```
+
+### Workspace (`/workspace`)
+
+```
+WorkspacePage
+├── AppLayout (with navigation)
+└── WorkspaceEditor
+    ├── PageNavigation (tabs/thumbnails for current project)
+    ├── Canvas (current page editing area)
+    ├── Toolbar (drawing tools)
+    ├── PageManager (add/remove pages)
+    └── PropertiesPanel
+```
+
+## State Management Patterns
+
+### Project Operations (in Projects Dashboard)
+
+```typescript
+// Create new project (starts with 1 blank page)
+dispatch(createProject({ title, description, ownerId }));
+
+// Load project into workspace
+dispatch(setCurrentProject(project));
+navigate("/workspace");
+
+// Project CRUD operations
+dispatch(updateProject({ id, title, description }));
+dispatch(duplicateProject(projectId));
+dispatch(removeProject(projectId));
+```
+
+### Page Operations (in Workspace)
+
+```typescript
+// Page management within current project
+dispatch(addPage({ projectId, title }));
+dispatch(removePage({ projectId, pageId }));
+dispatch(reorderPages({ projectId, pageIds }));
+dispatch(setCurrentPage(pageId));
+
+// Canvas operations on current page
+dispatch(addElement({ pageId, element }));
+dispatch(updateElement({ pageId, elementId, updates }));
+```
+
+## UI/UX Patterns
+
+### Project Cards Display
+
+- Show project thumbnail (from first page)
+- Display page count: "5 pages"
+- Project metadata: title, description, dates
+
+### Workspace Page Navigation
+
+- Page tabs at top/bottom of workspace
+- Page thumbnails in sidebar
+- "Add Page" button within workspace
+- Page reordering drag-and-drop
+
+### Consistent Terminology
+
+- **Projects Dashboard**: "Create Project", "5 pages", "Open Project"
+- **Workspace**: "Add Page", "Page 1 of 5", "Switch to Page 2"
+
+## Data Persistence
+
+### Project Storage
+
+```typescript
+// Save entire project with all pages
+ProjectStorageService.saveProject(project);
+
+// Load project with all pages
+const project = ProjectStorageService.loadProject(projectId);
+
+// Auto-save current project when pages change
+dispatch(autoSaveCurrentProject());
+```
+
+### Page-Level Operations
+
+```typescript
+// Pages are always saved as part of their parent project
+// No separate page storage - pages belong to projects
+```
+
+## Performance Considerations
+
+### Project Loading
+
+- Load project metadata for dashboard (without full page data)
+- Load full project data when opening in workspace
+- Lazy load page thumbnails for navigation
+
+### Page Switching
+
+- Keep current project in memory
+- Switch between pages without re-loading project
+- Cache page thumbnails for quick navigation
+
+## Future Collaboration Features
+
+### Multi-User Editing
+
+- Real-time collaboration on current page
+- Show other users' cursors on same page
+- Page-level locking for editing conflicts
+
+### Sharing & Permissions
+
+- Share entire projects (not individual pages)
+- Project-level permissions (view/edit)
+- Export entire project or specific pages
+
 # Whiteboard Application Architecture
 
 ## Core Concepts

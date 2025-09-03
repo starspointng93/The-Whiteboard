@@ -11,6 +11,7 @@ import { DEFAULT_CANVAS_SIZE } from "../../constants";
 const initialState: IProjectState = {
   projects: [],
   currentProject: null,
+  currentPageId: null,
   isLoading: false,
   error: null,
 };
@@ -136,13 +137,32 @@ const projectSlice = createSlice({
     // Current project management
     setCurrentProject: (state, action: PayloadAction<IProject | null>) => {
       state.currentProject = action.payload;
+      // Reset current page when switching projects
+      if (action.payload) {
+        // Set to first page if project has pages
+        const firstPage =
+          action.payload.pages.find((page) => page.order === 0) ||
+          action.payload.pages[0];
+        state.currentPageId = firstPage?.id || null;
+      } else {
+        state.currentPageId = null;
+      }
     },
 
     loadProject: (state, action: PayloadAction<ID>) => {
       const project = state.projects.find((p) => p.id === action.payload);
       if (project) {
         state.currentProject = project;
+        // Set to first page when loading project
+        const firstPage =
+          project.pages.find((page) => page.order === 0) || project.pages[0];
+        state.currentPageId = firstPage?.id || null;
       }
+    },
+
+    // Current page management
+    setCurrentPage: (state, action: PayloadAction<ID | null>) => {
+      state.currentPageId = action.payload;
     },
 
     // Page management
@@ -176,6 +196,8 @@ const projectSlice = createSlice({
         // Update current project if it's the same one
         if (state.currentProject?.id === projectId) {
           state.currentProject = project;
+          // Auto-select the new page
+          state.currentPageId = newPage.id;
         }
       }
     },
@@ -241,6 +263,8 @@ const projectSlice = createSlice({
           // Update current project if it's the same one
           if (state.currentProject?.id === projectId) {
             state.currentProject = project;
+            // Auto-select the duplicated page
+            state.currentPageId = duplicatedPage.id;
           }
         }
       }
@@ -335,6 +359,7 @@ export const {
   loadProject,
 
   // Page management
+  setCurrentPage,
   addPage,
   updatePage,
   duplicatePage,

@@ -1,3 +1,198 @@
+---
+alwaysApply: true
+---
+
+# Responsive Design Standards
+
+## Design Philosophy
+
+- **Desktop-First**: Prioritize desktop (1200px+) experience as primary target
+- **Mobile-Responsive**: Ensure all features work seamlessly on mobile devices
+- **Progressive Enhancement**: Start with desktop design, adapt down to mobile
+
+## Breakpoints
+
+```typescript
+const breakpoints = {
+  xs: 0, // Mobile (320px+)
+  sm: 600, // Tablet (600px+)
+  md: 900, // Small desktop (900px+)
+  lg: 1200, // Desktop - PRIMARY TARGET (1200px+)
+  xl: 1536, // Large desktop (1536px+)
+};
+```
+
+## Container Widths
+
+- **Mobile (xs)**: 100% width with 16px padding
+- **Tablet (sm)**: 600px max-width
+- **Small Desktop (md)**: 900px max-width
+- **Desktop (lg)**: 1200px max-width - **PRIMARY TARGET**
+- **Large Desktop (xl)**: 1400px max-width
+
+## Responsive Patterns
+
+### 1. Spacing
+
+```typescript
+// ✅ CORRECT - Responsive spacing
+sx={{
+  p: { xs: 1, sm: 2, md: 3, lg: 4 },  // 8px, 16px, 24px, 32px
+  m: { xs: 2, sm: 3, md: 4, lg: 6 },  // 16px, 24px, 32px, 48px
+}}
+
+// ❌ INCORRECT - Fixed spacing
+sx={{ p: 3, m: 4 }}
+```
+
+### 2. Typography
+
+```typescript
+// ✅ CORRECT - Responsive typography
+sx={{
+  fontSize: { xs: "1.75rem", sm: "2rem", md: "2.5rem" },
+  fontWeight: 600,
+}}
+
+// ❌ INCORRECT - Fixed typography
+sx={{ fontSize: "2rem" }}
+```
+
+### 3. Layout Components
+
+```typescript
+// ✅ CORRECT - Responsive layout
+<Box
+  sx={{
+    maxWidth: { xs: "100%", sm: 400, md: 450, lg: 500 },
+    p: { xs: 2, sm: 3, md: 4, lg: 5 },
+    mx: "auto",
+  }}
+>
+```
+
+### 4. Navigation
+
+```typescript
+// ✅ CORRECT - Responsive navigation
+<Toolbar sx={{ minHeight: { xs: 56, sm: 64 } }}>
+  <Typography sx={{ display: { xs: "none", sm: "block" } }}>
+    Welcome Message
+  </Typography>
+  <Avatar
+    sx={{
+      width: { xs: 28, sm: 32, md: 36 },
+      height: { xs: 28, sm: 32, md: 36 },
+    }}
+  />
+</Toolbar>
+```
+
+## Component-Specific Guidelines
+
+### Auth Forms
+
+- **Desktop**: 500px max-width, generous padding
+- **Tablet**: 450px max-width, medium padding
+- **Mobile**: 100% width, compact padding
+
+```typescript
+<Card sx={{
+  maxWidth: { xs: "100%", sm: 400, md: 450, lg: 500 },
+  width: "100%",
+  mx: "auto",
+}}>
+  <CardContent sx={{ p: { xs: 3, sm: 4, md: 5 } }}>
+```
+
+### Workspace Layout
+
+- **Desktop**: Full width usage, 32px padding
+- **Tablet**: Full width usage, 24px padding
+- **Mobile**: Full width usage, 8px padding
+
+```typescript
+<Box sx={{
+  width: "100%",
+  p: { xs: 1, sm: 2, md: 3, lg: 4 },
+}}>
+```
+
+### App Layout
+
+- **Desktop**: Full toolbar height (64px), show all elements
+- **Mobile**: Compact toolbar (56px), hide non-essential text
+
+```typescript
+<Toolbar sx={{ minHeight: { xs: 56, sm: 64 } }}>
+  <Typography sx={{ display: { xs: "none", sm: "block" } }}>
+    Welcome Message
+  </Typography>
+</Toolbar>
+```
+
+## Theme Integration
+
+- Use the centralized theme from `src/theme/index.ts`
+- Leverage responsive font sizes with `responsiveFontSizes()`
+- Apply consistent spacing using theme spacing units
+- **ALWAYS** import and use `responsive` utilities from theme
+
+```typescript
+// ✅ CORRECT - Import responsive utilities
+import { responsive } from "../theme";
+
+// ✅ CORRECT - Use responsive utilities instead of hardcoded values
+sx={{
+  maxWidth: responsive.authForm.maxWidth,    // Instead of { xs: "100%", sm: 400, md: 450, lg: 500 }
+  p: responsive.authForm.padding,           // Instead of { xs: 3, sm: 4, md: 5 }
+  mb: responsive.spacing,                   // Instead of { xs: 2, sm: 3 }
+}}
+
+// ❌ INCORRECT - Hardcoded responsive values
+sx={{
+  maxWidth: { xs: "100%", sm: 400, md: 450, lg: 500 },
+  p: { xs: 3, sm: 4, md: 5 },
+  mb: { xs: 2, sm: 3 },
+}}
+```
+
+## Testing Responsive Design
+
+### Desktop Testing (Primary)
+
+- Test at 1200px, 1400px, and 1920px widths
+- Ensure optimal spacing and readability
+- Verify all interactive elements are appropriately sized
+
+### Mobile Testing
+
+- Test at 320px, 375px, and 414px widths
+- Ensure touch targets are at least 44px
+- Verify text remains readable without horizontal scroll
+
+### Tablet Testing
+
+- Test at 768px and 1024px widths
+- Ensure smooth transition between mobile and desktop layouts
+- Verify navigation remains functional
+
+## Performance Considerations
+
+- Use Material-UI's responsive utilities for optimal performance
+- Avoid custom CSS media queries when possible
+- Leverage theme breakpoints for consistency
+
+```typescript
+// ✅ CORRECT - Material-UI responsive
+sx={{ display: { xs: "none", md: "block" } }}
+
+// ❌ INCORRECT - Custom media queries
+sx={{
+  "@media (max-width: 900px)": { display: "none" }
+}}
+```
+
 # Responsive Design Standards
 
 ## Design Philosophy

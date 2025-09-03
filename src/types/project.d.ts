@@ -31,7 +31,7 @@ export interface IPage {
 export interface IProjectState {
   projects: IProject[];
   currentProject: IProject | null;
+  currentPageId: ID | null;
   isLoading: boolean;
   error: string | null;
 }
-
