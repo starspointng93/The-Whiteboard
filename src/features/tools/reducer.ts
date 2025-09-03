@@ -21,6 +21,8 @@ import {
 
 const initialState: IToolState = {
   currentTool: "brush",
+  previousTool: null,
+  isToolActive: false,
   brush: DEFAULT_BRUSH_TOOL,
   shape: DEFAULT_SHAPE_TOOL,
   text: DEFAULT_TEXT_TOOL,
@@ -33,7 +35,34 @@ const toolsSlice = createSlice({
   reducers: {
     // Tool selection
     setCurrentTool: (state, action: PayloadAction<ToolType>) => {
+      state.previousTool = state.currentTool;
       state.currentTool = action.payload;
+    },
+
+    // Tool activation
+    activateTool: (state) => {
+      state.isToolActive = true;
+    },
+
+    deactivateTool: (state) => {
+      state.isToolActive = false;
+    },
+
+    // Switch to previous tool
+    switchToPreviousTool: (state) => {
+      if (state.previousTool) {
+        const temp = state.currentTool;
+        state.currentTool = state.previousTool;
+        state.previousTool = temp;
+      }
+    },
+
+    // Quick tool switching (temporary tool switch)
+    setTemporaryTool: (state, action: PayloadAction<ToolType>) => {
+      if (state.currentTool !== action.payload) {
+        state.previousTool = state.currentTool;
+        state.currentTool = action.payload;
+      }
     },
 
     // Brush tool settings
@@ -87,6 +116,10 @@ const toolsSlice = createSlice({
 
 export const {
   setCurrentTool,
+  activateTool,
+  deactivateTool,
+  switchToPreviousTool,
+  setTemporaryTool,
   setBrushTool,
   setBrushColor,
   setBrushStrokeWidth,

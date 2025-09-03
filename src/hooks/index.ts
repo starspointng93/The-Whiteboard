@@ -3,5 +3,6 @@
 // ============================================================================
 
 export { useAuth } from "./useAuth";
+export { useCanvas } from "./useCanvas";
 export { useCurrentProject } from "./useCurrentProject";
 export { usePageNavigation } from "./usePageNavigation";

@@ -17,6 +17,7 @@ import {
 } from "@mui/icons-material";
 import { useCurrentProject, usePageNavigation } from "../../hooks";
 import { responsive } from "../../theme";
+import { Canvas } from "../Canvas";
 import PageNavigation from "./PageNavigation";
 import PageManager from "./PageManager";
 
@@ -86,33 +87,29 @@ const WorkspaceEditor: React.FC = () => {
           sx={{
             height: "100%",
             m: responsive.spacing,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
             position: "relative",
             bgcolor: "background.paper",
+            overflow: "hidden",
           }}
         >
           {currentPage ? (
-            <Box sx={{ textAlign: "center" }}>
-              <Typography variant="h4" gutterBottom fontWeight={600}>
-                {currentPage.title}
-              </Typography>
-              <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-                Canvas editor will be implemented here
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Page ID: {currentPage.id}
-                <br />
-                Elements: {currentPage.elements.length}
-                <br />
-                Background: {currentPage.background}
+            <Canvas
+              width={currentPage.size.width}
+              height={currentPage.size.height}
+            />
+          ) : (
+            <Box
+              sx={{
+                height: "100%",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Typography variant="h6" color="text.secondary">
+                No page selected
               </Typography>
             </Box>
-          ) : (
-            <Typography variant="h6" color="text.secondary">
-              No page selected
-            </Typography>
           )}
 
           {/* Editor Controls */}

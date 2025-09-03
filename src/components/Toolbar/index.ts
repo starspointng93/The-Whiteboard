@@ -1,10 +1,6 @@
 // ============================================================================
-// TOOLBAR COMPONENT EXPORTS
+// TOOLBAR COMPONENTS EXPORTS
 // ============================================================================
 
-// Will export toolbar-related components
-// export { default as Toolbar } from './Toolbar';
-// export { default as ToolButton } from './ToolButton';
-// export { default as ColorPicker } from './ColorPicker';
-// etc...
-
+export { default as Toolbar } from "./Toolbar";
+export type { ToolbarProps } from "./Toolbar";

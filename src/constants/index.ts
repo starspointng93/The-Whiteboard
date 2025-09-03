@@ -15,6 +15,7 @@ export const DEFAULT_CANVAS_SIZE: Size = { width: 1920, height: 1080 };
 export const DEFAULT_ZOOM = 1;
 export const MIN_ZOOM = 0.1;
 export const MAX_ZOOM = 10;
+export const ZOOM_STEP = 0.1;
 export const DEFAULT_GRID_SIZE = 20;
 export const MAX_HISTORY_SIZE = 100;
 

@@ -148,7 +148,7 @@ _Dependencies: Phase 1 completion_
 
 ### 4.1 Basic Canvas Setup
 
-- [ ] **TASK-011**: Implement basic Konva canvas
+- [x] **TASK-011**: Implement basic Konva canvas ✅
 
   - Create Canvas component with react-konva
   - Set up stage and layer structure
@@ -156,7 +156,7 @@ _Dependencies: Phase 1 completion_
   - **Estimated Time**: 4 hours
   - **Dependencies**: TASK-001, TASK-003
 
-- [ ] **TASK-012**: Add canvas zoom and pan functionality
+- [x] **TASK-012**: Add canvas zoom and pan functionality ✅
   - Implement zoom in/out with mouse wheel
   - Add pan functionality with middle mouse or touch
   - Create zoom controls UI
@@ -165,7 +165,7 @@ _Dependencies: Phase 1 completion_
 
 ### 4.2 Drawing Tools Foundation
 
-- [ ] **TASK-013**: Create drawing tool architecture
+- [x] **TASK-013**: Create drawing tool architecture ✅
   - Abstract drawing tool base class
   - Tool state management
   - Tool switching mechanism

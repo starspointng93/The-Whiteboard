@@ -1,10 +1,8 @@
 // ============================================================================
-// CANVAS COMPONENT EXPORTS
+// CANVAS COMPONENTS EXPORTS
 // ============================================================================
 
-// Will export canvas-related components
-// export { default as Canvas } from './Canvas';
-// export { default as CanvasLayer } from './CanvasLayer';
-// export { default as DrawingTools } from './DrawingTools';
-// etc...
-
+export { default as Canvas } from "./Canvas";
+export type { CanvasProps } from "./Canvas";
+export { default as ZoomControls } from "./ZoomControls";
+export type { ZoomControlsProps } from "./ZoomControls";

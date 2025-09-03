@@ -15,6 +15,8 @@ export type ToolType =
 
 export interface IToolState {
   currentTool: ToolType;
+  previousTool: ToolType | null;
+  isToolActive: boolean;
   brush: IBrushTool;
   shape: IShapeTool;
   text: ITextTool;
@@ -47,4 +49,3 @@ export interface ITextTool {
 export interface IEraserTool {
   size: number;
 }
-
