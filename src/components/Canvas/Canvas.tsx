@@ -3,10 +3,10 @@
 // ============================================================================
 
 import { useRef, useEffect, useCallback, useState } from "react";
-import { Stage, Layer } from "react-konva";
+import { Stage, Layer, Line } from "react-konva";
 import { Box } from "@mui/material";
 import type { ICanvasEvent, Position, Size } from "../../types";
-import { useCurrentProject, useCanvas, usePageNavigation } from "../../hooks";
+import { useCanvas, usePageNavigation } from "../../hooks";
 import {
   DEFAULT_CANVAS_SIZE,
   MIN_ZOOM,
@@ -22,11 +22,7 @@ export interface CanvasProps {
   className?: string;
 }
 
-const Canvas: React.FC<CanvasProps> = ({
-  width = DEFAULT_CANVAS_SIZE.width,
-  height = DEFAULT_CANVAS_SIZE.height,
-  className,
-}) => {
+const Canvas: React.FC<CanvasProps> = ({ className }) => {
   const stageRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -49,6 +45,7 @@ const Canvas: React.FC<CanvasProps> = ({
     zoomOut,
     zoomToFit,
     zoomToActualSize,
+    toggleGridVisibility,
   } = useCanvas();
 
   // Project state
@@ -86,7 +83,7 @@ const Canvas: React.FC<CanvasProps> = ({
       const isInputFocused =
         activeElement?.tagName === "INPUT" ||
         activeElement?.tagName === "TEXTAREA" ||
-        activeElement?.contentEditable === "true";
+        (activeElement as HTMLElement)?.contentEditable === "true";
 
       if (isInputFocused) return;
 
@@ -108,6 +105,11 @@ const Canvas: React.FC<CanvasProps> = ({
           case "1":
             e.preventDefault();
             zoomToActualSize();
+            break;
+          case "g":
+          case "G":
+            e.preventDefault();
+            toggleGridVisibility();
             break;
         }
       }
@@ -138,6 +140,7 @@ const Canvas: React.FC<CanvasProps> = ({
     zoomOut,
     zoomToFit,
     zoomToActualSize,
+    toggleGridVisibility,
     startDragging,
     stopDragging,
   ]);
@@ -417,14 +420,12 @@ const Canvas: React.FC<CanvasProps> = ({
     // Vertical lines
     for (let x = startX; x < endX; x += gridSize) {
       gridLines.push(
-        <line
+        <Line
           key={`v-${x}`}
-          x1={x}
-          y1={startY}
-          x2={x}
-          y2={endY}
+          points={[x, startY, x, endY]}
           stroke="#e0e0e0"
           strokeWidth={1 / zoom}
+          listening={false}
         />
       );
     }
@@ -432,14 +433,12 @@ const Canvas: React.FC<CanvasProps> = ({
     // Horizontal lines
     for (let y = startY; y < endY; y += gridSize) {
       gridLines.push(
-        <line
+        <Line
           key={`h-${y}`}
-          x1={startX}
-          y1={y}
-          x2={endX}
-          y2={y}
+          points={[startX, y, endX, y]}
           stroke="#e0e0e0"
           strokeWidth={1 / zoom}
+          listening={false}
         />
       );
     }
@@ -482,7 +481,7 @@ const Canvas: React.FC<CanvasProps> = ({
           {renderGrid()}
 
           {/* Canvas elements will be rendered here */}
-          {currentPage?.elements?.map((element) => {
+          {currentPage?.elements?.map(() => {
             // TODO: Render different element types
             // This will be implemented in future tasks
             return null;

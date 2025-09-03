@@ -180,6 +180,10 @@ _Dependencies: Phase 4 completion_
 
 ### 5.1 Brush Tool
 
+- [x] **TASK-014-01**: Implement Grid Toggle ✅
+
+  - Implement the toggle grid
+
 - [ ] **TASK-014**: Implement brush drawing tool
 
   - Free-hand drawing functionality
@@ -297,6 +301,11 @@ _Dependencies: Phase 6 completion_
   - **Dependencies**: TASK-024
 
 ---
+
+## Checkpoint: Checking
+
+- [ ] Remove unused function and corresponding code
+  - Remove snap to grid.
 
 ## Phase 8: UI/UX Polish (Priority: Medium)
 

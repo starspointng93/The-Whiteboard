@@ -2,7 +2,18 @@
 // DRAWING TOOLBAR COMPONENT
 // ============================================================================
 
-import { Box, Paper, IconButton, Tooltip, Divider } from "@mui/material";
+import {
+  Box,
+  Paper,
+  IconButton,
+  Tooltip,
+  Divider,
+  Popover,
+  Typography,
+  Slider,
+  FormControlLabel,
+  Switch,
+} from "@mui/material";
 import {
   NearMe as SelectIcon,
   Brush as BrushIcon,
@@ -11,11 +22,15 @@ import {
   AutoFixHigh as EraserIcon,
   Undo as UndoIcon,
   Redo as RedoIcon,
+  Grid3x3 as GridIcon,
+  Settings as SettingsIcon,
 } from "@mui/icons-material";
+import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { ToolType } from "../../types";
 import { setCurrentTool } from "../../features/tools/reducer";
 import { selectCurrentTool } from "../../features/tools/selectors";
+import { useCanvas } from "../../hooks";
 
 export interface ToolbarProps {
   position?: "left" | "right" | "top" | "bottom";
@@ -32,12 +47,46 @@ const Toolbar: React.FC<ToolbarProps> = ({
 }) => {
   const dispatch = useDispatch();
   const currentTool = useSelector(selectCurrentTool);
+  const {
+    showGrid,
+    gridSize,
+    snapToGrid,
+    toggleGridVisibility,
+    updateGridSize,
+    toggleGridSnapping,
+  } = useCanvas();
+
+  const [gridSettingsAnchor, setGridSettingsAnchor] =
+    useState<HTMLElement | null>(null);
 
   const isVertical = orientation === "vertical";
 
   // Tool selection handlers
   const handleToolSelect = (toolType: ToolType) => {
     dispatch(setCurrentTool(toolType));
+  };
+
+  // Grid toggle handler
+  const handleGridToggle = () => {
+    toggleGridVisibility();
+  };
+
+  // Grid settings handlers
+  const handleGridSettingsClick = (event: React.MouseEvent<HTMLElement>) => {
+    setGridSettingsAnchor(event.currentTarget);
+  };
+
+  const handleGridSettingsClose = () => {
+    setGridSettingsAnchor(null);
+  };
+
+  const handleGridSizeChange = (_event: Event, value: number | number[]) => {
+    const size = typeof value === "number" ? value : value[0];
+    updateGridSize(size);
+  };
+
+  const handleSnapToggle = () => {
+    toggleGridSnapping();
   };
 
   // Get position styles
@@ -87,146 +136,248 @@ const Toolbar: React.FC<ToolbarProps> = ({
   };
 
   return (
-    <Paper
-      className={className}
-      elevation={3}
-      sx={{
-        ...getPositionStyles(),
-        display: "flex",
-        flexDirection: isVertical ? "column" : "row",
-        alignItems: "center",
-        gap: compact ? 0.5 : 1,
-        p: compact ? 1 : 1.5,
-        backgroundColor: "rgba(255, 255, 255, 0.95)",
-        backdropFilter: "blur(8px)",
-        borderRadius: 2,
-        border: "1px solid rgba(0, 0, 0, 0.1)",
-      }}
-    >
-      {/* Selection Tool */}
-      <Tooltip title="Select (V)" placement={isVertical ? "right" : "top"}>
-        <IconButton
-          onClick={() => handleToolSelect("select")}
-          color={currentTool === "select" ? "primary" : "default"}
-          size={compact ? "small" : "medium"}
-          sx={{
-            backgroundColor:
-              currentTool === "select" ? "primary.light" : "transparent",
-            "&:hover": {
+    <>
+      <Paper
+        className={className}
+        elevation={3}
+        sx={{
+          ...getPositionStyles(),
+          display: "flex",
+          flexDirection: isVertical ? "column" : "row",
+          alignItems: "center",
+          gap: compact ? 0.5 : 1,
+          p: compact ? 1 : 1.5,
+          backgroundColor: "rgba(255, 255, 255, 0.95)",
+          backdropFilter: "blur(8px)",
+          borderRadius: 2,
+          border: "1px solid rgba(0, 0, 0, 0.1)",
+        }}
+      >
+        {/* Selection Tool */}
+        <Tooltip title="Select (V)" placement={isVertical ? "right" : "top"}>
+          <IconButton
+            onClick={() => handleToolSelect("select")}
+            color={currentTool === "select" ? "primary" : "default"}
+            size={compact ? "small" : "medium"}
+            sx={{
               backgroundColor:
-                currentTool === "select" ? "primary.light" : "action.hover",
-            },
-          }}
-        >
-          <SelectIcon fontSize={compact ? "small" : "medium"} />
-        </IconButton>
-      </Tooltip>
+                currentTool === "select" ? "primary.light" : "transparent",
+              "&:hover": {
+                backgroundColor:
+                  currentTool === "select" ? "primary.light" : "action.hover",
+              },
+            }}
+          >
+            <SelectIcon fontSize={compact ? "small" : "medium"} />
+          </IconButton>
+        </Tooltip>
 
-      {/* Brush Tool */}
-      <Tooltip title="Brush (B)" placement={isVertical ? "right" : "top"}>
-        <IconButton
-          onClick={() => handleToolSelect("brush")}
-          color={currentTool === "brush" ? "primary" : "default"}
-          size={compact ? "small" : "medium"}
-          sx={{
-            backgroundColor:
-              currentTool === "brush" ? "primary.light" : "transparent",
-            "&:hover": {
+        {/* Brush Tool */}
+        <Tooltip title="Brush (B)" placement={isVertical ? "right" : "top"}>
+          <IconButton
+            onClick={() => handleToolSelect("brush")}
+            color={currentTool === "brush" ? "primary" : "default"}
+            size={compact ? "small" : "medium"}
+            sx={{
               backgroundColor:
-                currentTool === "brush" ? "primary.light" : "action.hover",
-            },
-          }}
-        >
-          <BrushIcon fontSize={compact ? "small" : "medium"} />
-        </IconButton>
-      </Tooltip>
+                currentTool === "brush" ? "primary.light" : "transparent",
+              "&:hover": {
+                backgroundColor:
+                  currentTool === "brush" ? "primary.light" : "action.hover",
+              },
+            }}
+          >
+            <BrushIcon fontSize={compact ? "small" : "medium"} />
+          </IconButton>
+        </Tooltip>
 
-      {/* Shape Tool */}
-      <Tooltip title="Shapes (S)" placement={isVertical ? "right" : "top"}>
-        <IconButton
-          onClick={() => handleToolSelect("shape")}
-          color={currentTool === "shape" ? "primary" : "default"}
-          size={compact ? "small" : "medium"}
-          sx={{
-            backgroundColor:
-              currentTool === "shape" ? "primary.light" : "transparent",
-            "&:hover": {
+        {/* Shape Tool */}
+        <Tooltip title="Shapes (S)" placement={isVertical ? "right" : "top"}>
+          <IconButton
+            onClick={() => handleToolSelect("shape")}
+            color={currentTool === "shape" ? "primary" : "default"}
+            size={compact ? "small" : "medium"}
+            sx={{
               backgroundColor:
-                currentTool === "shape" ? "primary.light" : "action.hover",
-            },
-          }}
-        >
-          <RectangleIcon fontSize={compact ? "small" : "medium"} />
-        </IconButton>
-      </Tooltip>
+                currentTool === "shape" ? "primary.light" : "transparent",
+              "&:hover": {
+                backgroundColor:
+                  currentTool === "shape" ? "primary.light" : "action.hover",
+              },
+            }}
+          >
+            <RectangleIcon fontSize={compact ? "small" : "medium"} />
+          </IconButton>
+        </Tooltip>
 
-      {/* Text Tool */}
-      <Tooltip title="Text (T)" placement={isVertical ? "right" : "top"}>
-        <IconButton
-          onClick={() => handleToolSelect("text")}
-          color={currentTool === "text" ? "primary" : "default"}
-          size={compact ? "small" : "medium"}
-          sx={{
-            backgroundColor:
-              currentTool === "text" ? "primary.light" : "transparent",
-            "&:hover": {
+        {/* Text Tool */}
+        <Tooltip title="Text (T)" placement={isVertical ? "right" : "top"}>
+          <IconButton
+            onClick={() => handleToolSelect("text")}
+            color={currentTool === "text" ? "primary" : "default"}
+            size={compact ? "small" : "medium"}
+            sx={{
               backgroundColor:
-                currentTool === "text" ? "primary.light" : "action.hover",
-            },
-          }}
-        >
-          <TextIcon fontSize={compact ? "small" : "medium"} />
-        </IconButton>
-      </Tooltip>
+                currentTool === "text" ? "primary.light" : "transparent",
+              "&:hover": {
+                backgroundColor:
+                  currentTool === "text" ? "primary.light" : "action.hover",
+              },
+            }}
+          >
+            <TextIcon fontSize={compact ? "small" : "medium"} />
+          </IconButton>
+        </Tooltip>
 
-      {/* Eraser Tool */}
-      <Tooltip title="Eraser (E)" placement={isVertical ? "right" : "top"}>
-        <IconButton
-          onClick={() => handleToolSelect("eraser")}
-          color={currentTool === "eraser" ? "primary" : "default"}
-          size={compact ? "small" : "medium"}
-          sx={{
-            backgroundColor:
-              currentTool === "eraser" ? "primary.light" : "transparent",
-            "&:hover": {
+        {/* Eraser Tool */}
+        <Tooltip title="Eraser (E)" placement={isVertical ? "right" : "top"}>
+          <IconButton
+            onClick={() => handleToolSelect("eraser")}
+            color={currentTool === "eraser" ? "primary" : "default"}
+            size={compact ? "small" : "medium"}
+            sx={{
               backgroundColor:
-                currentTool === "eraser" ? "primary.light" : "action.hover",
-            },
-          }}
-        >
-          <EraserIcon fontSize={compact ? "small" : "medium"} />
-        </IconButton>
-      </Tooltip>
+                currentTool === "eraser" ? "primary.light" : "transparent",
+              "&:hover": {
+                backgroundColor:
+                  currentTool === "eraser" ? "primary.light" : "action.hover",
+              },
+            }}
+          >
+            <EraserIcon fontSize={compact ? "small" : "medium"} />
+          </IconButton>
+        </Tooltip>
 
-      {!compact && (
-        <>
-          <Divider
-            orientation={isVertical ? "horizontal" : "vertical"}
-            flexItem
-            sx={{ my: isVertical ? 1 : 0, mx: isVertical ? 0 : 1 }}
+        {!compact && (
+          <>
+            <Divider
+              orientation={isVertical ? "horizontal" : "vertical"}
+              flexItem
+              sx={{ my: isVertical ? 1 : 0, mx: isVertical ? 0 : 1 }}
+            />
+
+            {/* Grid Toggle */}
+            <Tooltip
+              title={`${showGrid ? "Hide" : "Show"} Grid (Ctrl+G)`}
+              placement={isVertical ? "right" : "top"}
+            >
+              <IconButton
+                onClick={handleGridToggle}
+                color={showGrid ? "primary" : "default"}
+                size="medium"
+                sx={{
+                  backgroundColor: showGrid ? "primary.light" : "transparent",
+                  "&:hover": {
+                    backgroundColor: showGrid
+                      ? "primary.light"
+                      : "action.hover",
+                  },
+                }}
+              >
+                <GridIcon />
+              </IconButton>
+            </Tooltip>
+
+            {/* Grid Settings */}
+            <Tooltip
+              title="Grid Settings"
+              placement={isVertical ? "right" : "top"}
+            >
+              <IconButton
+                onClick={handleGridSettingsClick}
+                size="medium"
+                sx={{
+                  opacity: showGrid ? 1 : 0.5,
+                }}
+              >
+                <SettingsIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+
+            <Divider
+              orientation={isVertical ? "horizontal" : "vertical"}
+              flexItem
+              sx={{ my: isVertical ? 1 : 0, mx: isVertical ? 0 : 1 }}
+            />
+
+            {/* Undo/Redo */}
+            <Tooltip
+              title="Undo (Ctrl+Z)"
+              placement={isVertical ? "right" : "top"}
+            >
+              <IconButton size="medium">
+                <UndoIcon />
+              </IconButton>
+            </Tooltip>
+
+            <Tooltip
+              title="Redo (Ctrl+Y)"
+              placement={isVertical ? "right" : "top"}
+            >
+              <IconButton size="medium">
+                <RedoIcon />
+              </IconButton>
+            </Tooltip>
+          </>
+        )}
+      </Paper>
+
+      {/* Grid Settings Popover */}
+      <Popover
+        open={Boolean(gridSettingsAnchor)}
+        anchorEl={gridSettingsAnchor}
+        onClose={handleGridSettingsClose}
+        anchorOrigin={{
+          vertical: "center",
+          horizontal: isVertical ? "right" : "center",
+        }}
+        transformOrigin={{
+          vertical: "center",
+          horizontal: isVertical ? "left" : "center",
+        }}
+      >
+        <Box sx={{ p: 3, minWidth: 250 }}>
+          <Typography variant="subtitle2" gutterBottom>
+            Grid Settings
+          </Typography>
+
+          {/* Grid Size Slider */}
+          <Box sx={{ mb: 3 }}>
+            <Typography variant="body2" gutterBottom>
+              Grid Size: {gridSize}px
+            </Typography>
+            <Slider
+              value={gridSize}
+              onChange={handleGridSizeChange}
+              min={5}
+              max={100}
+              step={5}
+              valueLabelDisplay="auto"
+              sx={{
+                color: "primary.main",
+              }}
+            />
+          </Box>
+
+          {/* Snap to Grid Toggle */}
+          <FormControlLabel
+            control={
+              <Switch
+                checked={snapToGrid}
+                onChange={handleSnapToggle}
+                color="primary"
+              />
+            }
+            label="Snap to Grid"
+            sx={{
+              "& .MuiFormControlLabel-label": {
+                fontSize: "0.875rem",
+              },
+            }}
           />
-
-          {/* Undo/Redo */}
-          <Tooltip
-            title="Undo (Ctrl+Z)"
-            placement={isVertical ? "right" : "top"}
-          >
-            <IconButton size="medium">
-              <UndoIcon />
-            </IconButton>
-          </Tooltip>
-
-          <Tooltip
-            title="Redo (Ctrl+Y)"
-            placement={isVertical ? "right" : "top"}
-          >
-            <IconButton size="medium">
-              <RedoIcon />
-            </IconButton>
-          </Tooltip>
-        </>
-      )}
-    </Paper>
+        </Box>
+      </Popover>
+    </>
   );
 };
 
