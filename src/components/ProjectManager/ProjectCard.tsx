@@ -18,6 +18,7 @@ import {
   Edit as EditIcon,
   FileCopy as DuplicateIcon,
   Delete as DeleteIcon,
+  Launch as LaunchIcon,
 } from "@mui/icons-material";
 import { useState } from "react";
 import type { IProject } from "../../types";
@@ -49,17 +50,26 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
     setAnchorEl(null);
   };
 
-  const handleEdit = () => {
+  const handleOpen = (event: React.MouseEvent) => {
+    event.stopPropagation();
+    handleMenuClose();
+    onOpen(project);
+  };
+
+  const handleEdit = (event: React.MouseEvent) => {
+    event.stopPropagation();
     handleMenuClose();
     onEdit(project);
   };
 
-  const handleDuplicate = () => {
+  const handleDuplicate = (event: React.MouseEvent) => {
+    event.stopPropagation();
     handleMenuClose();
     onDuplicate(project);
   };
 
-  const handleDelete = () => {
+  const handleDelete = (event: React.MouseEvent) => {
+    event.stopPropagation();
     handleMenuClose();
     onDelete(project);
   };
@@ -194,9 +204,13 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
             horizontal: "right",
           }}
         >
+          <MenuItem onClick={handleOpen}>
+            <LaunchIcon sx={{ mr: 1, fontSize: "1rem" }} />
+            Open in Workspace
+          </MenuItem>
           <MenuItem onClick={handleEdit}>
             <EditIcon sx={{ mr: 1, fontSize: "1rem" }} />
-            Edit
+            Edit Details
           </MenuItem>
           <MenuItem onClick={handleDuplicate}>
             <DuplicateIcon sx={{ mr: 1, fontSize: "1rem" }} />

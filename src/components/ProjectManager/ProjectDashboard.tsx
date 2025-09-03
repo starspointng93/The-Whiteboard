@@ -23,6 +23,8 @@ import { responsive } from "../../theme";
 import { useAuth } from "../../hooks/useAuth";
 import ProjectCard from "./ProjectCard";
 import CreateProjectModal from "./CreateProjectModal";
+import EditProjectModal from "./EditProjectModal";
+import DeleteProjectDialog from "./DeleteProjectDialog";
 import {
   createProject,
   duplicateProject,
@@ -43,6 +45,9 @@ const ProjectDashboard: React.FC = () => {
 
   const [sortBy, setSortBy] = useState<SortOption>("updated");
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<IProject | null>(null);
 
   // Sort projects
   const sortedProjects = useMemo(() => {
@@ -86,8 +91,8 @@ const ProjectDashboard: React.FC = () => {
   };
 
   const handleEditProject = (project: IProject) => {
-    // TODO: Implement edit project modal
-    console.log("Edit project:", project.title);
+    setSelectedProject(project);
+    setEditModalOpen(true);
   };
 
   const handleDuplicateProject = (project: IProject) => {
@@ -95,10 +100,19 @@ const ProjectDashboard: React.FC = () => {
   };
 
   const handleDeleteProject = (project: IProject) => {
-    // TODO: Implement confirmation dialog
-    if (window.confirm(`Are you sure you want to delete "${project.title}"?`)) {
-      dispatch(removeProject(project.id));
-    }
+    debugger;
+    setSelectedProject(project);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleCloseEditModal = () => {
+    setEditModalOpen(false);
+    setSelectedProject(null);
+  };
+
+  const handleCloseDeleteDialog = () => {
+    setDeleteDialogOpen(false);
+    setSelectedProject(null);
   };
 
   const handleSortChange = (newSort: SortOption) => {
@@ -231,12 +245,24 @@ const ProjectDashboard: React.FC = () => {
         <AddIcon />
       </Fab>
 
-      {/* Create Project Modal */}
+      {/* Modals */}
       <CreateProjectModal
         open={createModalOpen}
         onClose={() => setCreateModalOpen(false)}
         onCreate={handleCreateProject}
         isLoading={isLoading}
+      />
+
+      <EditProjectModal
+        open={editModalOpen}
+        project={selectedProject}
+        onClose={handleCloseEditModal}
+      />
+
+      <DeleteProjectDialog
+        open={deleteDialogOpen}
+        project={selectedProject}
+        onClose={handleCloseDeleteDialog}
       />
     </Box>
   );

@@ -107,6 +107,85 @@ const login = useCallback(
 - **ProtectedRoute**: Route-level protection only
 - Avoid duplicate initialization
 
+## Event Handling
+
+### Event Handler Naming
+
+- Use descriptive names: `handleSubmit`, `handleInputChange`, `handleMenuOpen`
+- Prefix with `handle` for consistency
+
+### Event Types
+
+- Use proper TypeScript event types
+- `React.MouseEvent` for click events
+- `React.ChangeEvent<HTMLInputElement>` for input changes
+- `React.FormEvent` for form submissions
+
+```typescript
+// ✅ CORRECT
+const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+  // Handle click
+};
+
+const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  // Handle input change
+};
+```
+
+### Event Propagation Control
+
+- **ALWAYS** use `event.stopPropagation()` in nested clickable elements to prevent unwanted parent clicks
+- Common pattern: Menu items, buttons inside cards, action buttons
+
+```typescript
+// ✅ CORRECT - Prevent card click when clicking menu items
+const handleMenuAction = (event: React.MouseEvent) => {
+  event.stopPropagation(); // Prevents parent card click
+  handleMenuClose();
+  executeAction();
+};
+
+// ✅ CORRECT - Prevent card click when clicking action buttons
+const handleActionButton = (event: React.MouseEvent) => {
+  event.stopPropagation(); // Prevents parent element click
+  performAction();
+};
+
+// ❌ INCORRECT - Missing stopPropagation causes unwanted navigation
+const handleMenuAction = () => {
+  handleMenuClose();
+  executeAction(); // Parent card click also fires!
+};
+```
+
+### Nested Interactive Elements Pattern
+
+```typescript
+// Card with nested actions - common pattern
+<Card onClick={handleCardClick}>
+  <CardContent>{/* Card content */}</CardContent>
+  <CardActions>
+    <IconButton onClick={handleMenuOpen}>
+      {" "}
+      {/* Already stops propagation */}
+      <MoreVertIcon />
+    </IconButton>
+    <Menu>
+      <MenuItem onClick={handleEdit}>
+        {" "}
+        {/* Must stop propagation */}
+        Edit
+      </MenuItem>
+      <MenuItem onClick={handleDelete}>
+        {" "}
+        {/* Must stop propagation */}
+        Delete
+      </MenuItem>
+    </Menu>
+  </CardActions>
+</Card>
+```
+
 ```typescript
 // ✅ CORRECT - AuthGuard initializes auth
 const AuthGuard: React.FC = ({ children }) => {

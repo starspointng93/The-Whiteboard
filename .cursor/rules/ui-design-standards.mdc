@@ -258,6 +258,51 @@ sx={{
 <CircularProgress size={24} sx={{ color: "primary.main" }} />
 ```
 
+### Interactive Elements
+
+#### Buttons and Actions
+
+- Use Material-UI button variants consistently
+- `contained` for primary actions
+- `outlined` for secondary actions
+- `text` for tertiary actions
+
+#### Form Validation
+
+- Provide real-time validation feedback
+- Show character counts for text inputs with limits
+- Use helper text for guidance and error messages
+
+#### Nested Interactive Elements
+
+- **ALWAYS** use `event.stopPropagation()` in nested clickable elements
+- Common pattern: Menu items inside cards, action buttons inside clickable containers
+- Prevents unwanted parent click handlers from firing
+
+```typescript
+// ✅ CORRECT - Menu actions don't trigger card click
+<Card onClick={handleCardClick}>
+  <Menu>
+    <MenuItem
+      onClick={(event) => {
+        event.stopPropagation(); // Prevents card click
+        handleAction();
+      }}
+    >
+      Action
+    </MenuItem>
+  </Menu>
+</Card>
+```
+
+#### Action Menus
+
+- Use consistent menu structure across components
+- Include "Open" action as first menu item for navigation
+- Group related actions together
+- Use appropriate icons for each action type
+- Apply `stopPropagation` to all menu item handlers
+
 ## Dark Mode Considerations
 
 While currently light mode only, design with future dark mode in mind:
