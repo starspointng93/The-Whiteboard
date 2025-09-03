@@ -36,3 +36,4 @@ const AuthPage: React.FC<AuthPageProps> = ({ initialMode = "login" }) => {
 };
 
 export default AuthPage;
+

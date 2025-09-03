@@ -5,23 +5,17 @@
 import { useEffect, useState } from "react";
 import { Box, CircularProgress, Typography } from "@mui/material";
 import { useAuth } from "../../hooks/useAuth";
-import AuthPage from "./AuthPage";
 
 interface AuthGuardProps {
   children: React.ReactNode;
-  requireAuth?: boolean;
-  fallback?: React.ReactNode;
 }
 
 /**
- * Component that guards the entire app and initializes authentication
+ * Component that initializes authentication for the entire app
+ * This should wrap the entire app and handle auth initialization only
  */
-const AuthGuard: React.FC<AuthGuardProps> = ({
-  children,
-  requireAuth = false,
-  fallback,
-}) => {
-  const { isAuthenticated, isLoading, initialize } = useAuth();
+const AuthGuard: React.FC<AuthGuardProps> = ({ children }) => {
+  const { isLoading, initialize } = useAuth();
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
@@ -31,9 +25,9 @@ const AuthGuard: React.FC<AuthGuardProps> = ({
     };
 
     initAuth();
-  }, [initialize]);
+  }, []);
 
-  // Show loading while initializing
+  // Show loading while initializing authentication
   if (!isInitialized || isLoading) {
     return (
       <Box
@@ -54,11 +48,7 @@ const AuthGuard: React.FC<AuthGuardProps> = ({
     );
   }
 
-  // If auth is required but user is not authenticated
-  if (requireAuth && !isAuthenticated) {
-    return <>{fallback || <AuthPage />}</>;
-  }
-
+  // Once initialized, render the app
   return <>{children}</>;
 };
 

@@ -169,3 +169,4 @@ const ResetPasswordForm: React.FC<ResetPasswordFormProps> = ({
 };
 
 export default ResetPasswordForm;
+

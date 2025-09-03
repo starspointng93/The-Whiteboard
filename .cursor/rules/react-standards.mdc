@@ -1,7 +1,3 @@
----
-globs: *.tsx
----
-
 # React Standards
 
 ## React Imports
@@ -81,14 +77,56 @@ const Toolbar: React.FC<ToolbarProps> = ({ onToolChange, currentTool }) => {
 - Use proper dependency arrays in hooks
 - Memoize expensive calculations
 - Use proper React.memo when needed
+- **AVOID** including stable references like `dispatch` in dependency arrays
 
 ```typescript
-// ✅ CORRECT
+// ✅ CORRECT - dispatch is stable, no need in deps
+const login = useCallback(async (credentials) => {
+  const result = await dispatch(loginUser(credentials));
+  return result;
+}, []); // Empty deps array
+
+// ✅ CORRECT - Only include changing dependencies
 const memoizedValue = useMemo(() => {
   return expensiveCalculation(data);
-}, [data]);
+}, [data]); // Only data changes
 
-useEffect(() => {
-  fetchData();
-}, [id]); // Proper dependencies
+// ❌ INCORRECT - dispatch doesn't need to be in deps
+const login = useCallback(
+  async (credentials) => {
+    const result = await dispatch(loginUser(credentials));
+    return result;
+  },
+  [dispatch]
+); // Unnecessary dependency
+```
+
+## Authentication Architecture
+
+- **AuthGuard**: App-level initialization only
+- **ProtectedRoute**: Route-level protection only
+- Avoid duplicate initialization
+
+```typescript
+// ✅ CORRECT - AuthGuard initializes auth
+const AuthGuard: React.FC = ({ children }) => {
+  const { initialize } = useAuth();
+
+  useEffect(() => {
+    initialize();
+  }, []);
+
+  return <>{children}</>;
+};
+
+// ✅ CORRECT - ProtectedRoute only checks auth
+const ProtectedRoute: React.FC = ({ children }) => {
+  const { isAuthenticated } = useAuth();
+
+  if (!isAuthenticated) {
+    return <Navigate to="/auth/login" replace />;
+  }
+
+  return <>{children}</>;
+};
 ```

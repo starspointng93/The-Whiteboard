@@ -2,54 +2,27 @@
 // PROTECTED ROUTE COMPONENT
 // ============================================================================
 
-import { useEffect } from "react";
-import { Box, CircularProgress, Typography } from "@mui/material";
+import { Navigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
-import AuthPage from "./AuthPage";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  fallback?: React.ReactNode;
+  redirectTo?: string;
 }
 
 /**
  * Component that protects routes requiring authentication
+ * Assumes AuthGuard has already initialized authentication
  */
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   children,
-  fallback,
+  redirectTo = "/auth/login",
 }) => {
-  const { isAuthenticated, isLoading, initialize } = useAuth();
+  const { isAuthenticated } = useAuth();
 
-  useEffect(() => {
-    // Initialize auth state on mount
-    initialize();
-  }, [initialize]);
-
-  // Show loading state while checking authentication
-  if (isLoading) {
-    return (
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          alignItems: "center",
-          height: "100vh",
-          gap: 2,
-        }}
-      >
-        <CircularProgress size={40} />
-        <Typography variant="body1" color="text.secondary">
-          Loading...
-        </Typography>
-      </Box>
-    );
-  }
-
-  // Show fallback or auth page if not authenticated
+  // If not authenticated, redirect to login
   if (!isAuthenticated) {
-    return <>{fallback || <AuthPage />}</>;
+    return <Navigate to={redirectTo} replace />;
   }
 
   // Render protected content

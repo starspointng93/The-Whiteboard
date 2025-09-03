@@ -80,11 +80,15 @@ _Dependencies: Phase 1 completion_
   - **Dependencies**: TASK-001, TASK-003
 
 - [x] **TASK-007**: Create authentication UI components
+
   - Login form component
   - User profile display
   - Logout functionality
   - **Estimated Time**: 2 hours
   - **Dependencies**: TASK-006
+
+- [x] **TASK-007-1**: Create authentication UI components - extend
+  - Create Routes to the respective components
 
 ---
 
@@ -99,6 +103,7 @@ _Dependencies: Phase 1 & 2 completion_
   - Project list view
   - Create new project modal
   - Project thumbnail previews
+  - Create Routes to the respective components
   - **Estimated Time**: 4 hours
   - **Dependencies**: TASK-004, TASK-005
 
@@ -106,6 +111,7 @@ _Dependencies: Phase 1 & 2 completion_
   - Project creation with title input
   - Project deletion with confirmation
   - Project loading functionality
+  - Create Routes to the respective components
   - **Estimated Time**: 3 hours
   - **Dependencies**: TASK-008
 
