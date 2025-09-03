@@ -1,0 +1,266 @@
+# Theme Usage Standards
+
+## Import Theme Utilities
+
+- **ALWAYS** import `responsive` utilities from theme
+- Use theme utilities instead of hardcoded responsive values
+- Maintain consistency across all components
+
+```typescript
+// ✅ CORRECT - Import responsive utilities
+import { responsive } from "../theme";
+import { responsive } from "../../theme"; // For nested components
+
+// ❌ INCORRECT - No theme import
+// Using hardcoded values without theme utilities
+```
+
+## Responsive Utilities Usage
+
+### Auth Form Components
+
+```typescript
+// ✅ CORRECT - Use theme utilities
+<Box sx={{
+  p: responsive.spacing,                    // Responsive padding
+  bgcolor: "background.default",            // Semantic color
+}}>
+  <Card sx={{
+    maxWidth: responsive.authForm.maxWidth, // Auth form max-width
+    width: "100%",
+    mx: "auto",
+  }}>
+    <CardContent sx={{ p: responsive.authForm.padding }}>
+      <Typography sx={{ mb: responsive.spacing }}>
+        Content
+      </Typography>
+    </CardContent>
+  </Card>
+</Box>
+
+// ❌ INCORRECT - Hardcoded values
+<Box sx={{
+  p: { xs: 2, sm: 3, md: 4 },             // Should use responsive.spacing
+  bgcolor: "grey.50",                      // Should use semantic color
+}}>
+  <Card sx={{
+    maxWidth: { xs: "100%", sm: 400, md: 450, lg: 500 }, // Should use responsive.authForm.maxWidth
+  }}>
+    <CardContent sx={{ p: { xs: 3, sm: 4, md: 5 } }}>   // Should use responsive.authForm.padding
+```
+
+### Workspace Components
+
+```typescript
+// ✅ CORRECT - Use workspace utilities
+<Box sx={{
+  p: responsive.workspace.padding,          // Workspace-specific padding
+  width: "100%",
+  height: "100%",
+}}>
+  <Paper sx={{
+    p: responsive.authForm.padding,         // Generous padding for content
+    gap: responsive.spacing,                // Consistent spacing
+  }}>
+    <Typography sx={{
+      maxWidth: responsive.container.sm,    // Container width from theme
+      fontWeight: 600,                      // Use theme typography weights
+      color: "primary.main",                // Semantic colors
+    }}>
+```
+
+### Layout Components
+
+```typescript
+// ✅ CORRECT - Use semantic colors and theme values
+<AppBar sx={{
+  backgroundColor: "background.paper",      // Semantic color
+  color: "primary.main",                   // Semantic color
+}}>
+  <Toolbar sx={{ minHeight: { xs: 56, sm: 64 } }}>
+    <Avatar sx={{
+      bgcolor: "secondary.main",            // Semantic color
+      fontSize: { xs: "0.875rem", sm: "1rem" }, // Responsive typography
+    }}>
+```
+
+## Available Theme Utilities
+
+### Responsive Spacing
+
+```typescript
+responsive.spacing = {
+  xs: 1, // 8px
+  sm: 2, // 16px
+  md: 3, // 24px
+  lg: 4, // 32px
+  xl: 6, // 48px
+};
+```
+
+### Container Widths
+
+```typescript
+responsive.container = {
+  xs: "100%",
+  sm: "600px",
+  md: "900px",
+  lg: "1200px",
+  xl: "1400px",
+};
+```
+
+### Auth Form Settings
+
+```typescript
+responsive.authForm = {
+  maxWidth: {
+    xs: "100%",
+    sm: "400px",
+    md: "450px",
+    lg: "500px",
+  },
+  padding: {
+    xs: 2, // 16px
+    sm: 3, // 24px
+    md: 4, // 32px
+    lg: 5, // 40px
+  },
+};
+```
+
+### Workspace Settings
+
+```typescript
+responsive.workspace = {
+  padding: {
+    xs: 1, // 8px
+    sm: 2, // 16px
+    md: 3, // 24px
+    lg: 4, // 32px
+  },
+  fullWidth: true,
+};
+```
+
+## Semantic Color Usage
+
+### Background Colors
+
+```typescript
+// ✅ CORRECT - Semantic colors
+bgcolor: "background.default"; // Page backgrounds (#fafafa)
+bgcolor: "background.paper"; // Card/modal backgrounds (#ffffff)
+
+// ❌ INCORRECT - Hardcoded colors
+bgcolor: "grey.50"; // Should use semantic color
+bgcolor: "#fafafa"; // Should use semantic color
+```
+
+### Text Colors
+
+```typescript
+// ✅ CORRECT - Semantic text colors
+color: "primary.main"; // Primary text (#1976d2)
+color: "text.secondary"; // Secondary text (#757575)
+color: "error.main"; // Error text
+
+// ❌ INCORRECT - Hardcoded colors
+color: "#1976d2"; // Should use semantic color
+color: "grey.600"; // Should use semantic color
+```
+
+### Component Colors
+
+```typescript
+// ✅ CORRECT - Component semantic colors
+bgcolor: "secondary.main"; // Avatar, highlights (#dc004e)
+borderColor: "divider"; // Borders, dividers
+```
+
+## Typography Standards
+
+### Font Weights
+
+```typescript
+// ✅ CORRECT - Consistent font weights
+fontWeight: 600; // Headers, important text
+fontWeight: 500; // Subheaders, medium emphasis
+fontWeight: 400; // Body text (default)
+
+// ❌ INCORRECT - Random font weights
+fontWeight: 700; // Too heavy for most use cases
+fontWeight: 300; // Too light for readability
+```
+
+### Responsive Typography
+
+```typescript
+// ✅ CORRECT - Let Material-UI handle responsive typography
+<Typography variant="h4">       // Uses theme responsive font sizes
+<Typography variant="body1">    // Uses theme responsive font sizes
+
+// ❌ INCORRECT - Manual responsive font sizes (unless specific need)
+sx={{ fontSize: { xs: "1.75rem", sm: "2rem", md: "2.125rem" } }}
+```
+
+## Component-Specific Guidelines
+
+### Cards
+
+```typescript
+// ✅ CORRECT - Use theme defaults
+<Card>                          // Uses theme card styling
+<Card elevation={2}>            // Standard elevation
+```
+
+### Buttons
+
+```typescript
+// ✅ CORRECT - Use theme defaults
+<Button variant="contained">    // Uses theme button styling
+<Button variant="outlined">     // Uses theme button styling
+```
+
+### Text Fields
+
+```typescript
+// ✅ CORRECT - Use theme defaults
+<TextField fullWidth margin="normal"> // Uses theme field styling
+```
+
+## Migration Pattern
+
+When updating existing components:
+
+1. **Import responsive utilities**
+
+   ```typescript
+   import { responsive } from "../theme";
+   ```
+
+2. **Replace hardcoded responsive values**
+
+   ```typescript
+   // Before
+   p: { xs: 2, sm: 3, md: 4 }
+   // After
+   p: responsive.spacing
+   ```
+
+3. **Use semantic colors**
+
+   ```typescript
+   // Before
+   bgcolor: "grey.50";
+   // After
+   bgcolor: "background.default";
+   ```
+
+4. **Remove manual responsive typography** (unless specific need)
+   ```typescript
+   // Before
+   fontSize: { xs: "1.75rem", sm: "2rem", md: "2.125rem" }
+   // After
+   // Let Material-UI variant handle it
+   ```

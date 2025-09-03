@@ -88,7 +88,12 @@ _Dependencies: Phase 1 completion_
   - **Dependencies**: TASK-006
 
 - [x] **TASK-007-1**: Create authentication UI components - extend
+
   - Create Routes to the respective components
+
+- [x] **TASK-007-2**: Standardize the web design to desktop view but mobile responsive
+  - Make changes of the current UI to support desktop view and mobile responsive.
+  - Update the cursor rules
 
 ---
 

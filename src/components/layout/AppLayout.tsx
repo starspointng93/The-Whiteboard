@@ -54,19 +54,49 @@ const AppLayout: React.FC<AppLayoutProps> = ({
   return (
     <Box sx={{ display: "flex", flexDirection: "column", height: "100vh" }}>
       <AppBar position="static" elevation={1}>
-        <Toolbar>
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+        <Toolbar sx={{ minHeight: { xs: 56, sm: 64 } }}>
+          <Typography
+            variant="h6"
+            component="div"
+            sx={{
+              flexGrow: 1,
+              fontSize: { xs: "1.1rem", sm: "1.25rem" },
+              fontWeight: 600,
+            }}
+          >
             {title}
           </Typography>
 
           {currentUser && (
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-              <Typography variant="body2" sx={{ mr: 1 }}>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: { xs: 0.5, sm: 1 },
+              }}
+            >
+              <Typography
+                variant="body2"
+                sx={{
+                  mr: { xs: 0.5, sm: 1 },
+                  display: { xs: "none", sm: "block" },
+                  fontSize: { sm: "0.875rem", md: "1rem" },
+                }}
+              >
                 Welcome, {currentUser.name}
               </Typography>
-              <IconButton size="small" onClick={handleMenuOpen} sx={{ ml: 1 }}>
+              <IconButton
+                size="small"
+                onClick={handleMenuOpen}
+                sx={{ ml: { xs: 0.5, sm: 1 } }}
+              >
                 <Avatar
-                  sx={{ width: 32, height: 32, bgcolor: "secondary.main" }}
+                  sx={{
+                    width: { xs: 28, sm: 32, md: 36 },
+                    height: { xs: 28, sm: 32, md: 36 },
+                    bgcolor: "secondary.main",
+                    fontSize: { xs: "0.875rem", sm: "1rem" },
+                  }}
                 >
                   {currentUser.name.charAt(0).toUpperCase()}
                 </Avatar>

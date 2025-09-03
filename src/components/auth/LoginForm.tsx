@@ -18,6 +18,7 @@ import {
 } from "@mui/material";
 import { useAuth } from "../../hooks/useAuth";
 import { MockAuthService } from "../../services/auth/mockAuthService";
+import { responsive } from "../../theme";
 
 interface LoginFormProps {
   onSwitchToRegister?: () => void;
@@ -73,20 +74,35 @@ const LoginForm: React.FC<LoginFormProps> = ({
         justifyContent: "center",
         alignItems: "center",
         minHeight: "100vh",
-        bgcolor: "grey.50",
-        p: 2,
+        bgcolor: "background.default",
+        p: responsive.spacing,
       }}
     >
-      <Card sx={{ maxWidth: 400, width: "100%" }}>
-        <CardContent sx={{ p: 4 }}>
-          <Typography variant="h4" component="h1" gutterBottom align="center">
+      <Card
+        sx={{
+          maxWidth: responsive.authForm.maxWidth,
+          width: "100%",
+          mx: "auto",
+        }}
+      >
+        <CardContent sx={{ p: responsive.authForm.padding }}>
+          <Typography
+            variant="h4"
+            component="h1"
+            gutterBottom
+            align="center"
+            sx={{
+              fontWeight: 600,
+              color: "primary.main",
+            }}
+          >
             Welcome Back
           </Typography>
           <Typography
-            variant="body2"
+            variant="body1"
             color="text.secondary"
             align="center"
-            sx={{ mb: 3 }}
+            sx={{ mb: responsive.spacing }}
           >
             Sign in to your whiteboard account
           </Typography>
@@ -193,4 +209,3 @@ const LoginForm: React.FC<LoginFormProps> = ({
 };
 
 export default LoginForm;
-

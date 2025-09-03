@@ -143,11 +143,9 @@ const authSlice = createSlice({
     // Initialize auth
     builder
       .addCase(initializeAuth.pending, (state) => {
-        debugger;
         state.isLoading = true;
       })
       .addCase(initializeAuth.fulfilled, (state, action) => {
-        debugger;
         if (action.payload) {
           state.isAuthenticated = true;
           state.currentUser = action.payload;
@@ -159,7 +157,6 @@ const authSlice = createSlice({
         state.error = null;
       })
       .addCase(initializeAuth.rejected, (state) => {
-        debugger;
         state.isAuthenticated = false;
         state.currentUser = null;
         state.isLoading = false;
