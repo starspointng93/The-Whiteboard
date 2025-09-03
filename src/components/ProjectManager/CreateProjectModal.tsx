@@ -172,7 +172,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
           <Box sx={{ mt: 1 }}>
             <Typography variant="body2" color="text.secondary">
               Your project will start with one blank page. You can add more
-              pages later.
+              pages within the workspace editor.
             </Typography>
           </Box>
         </Box>

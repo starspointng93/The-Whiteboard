@@ -33,8 +33,31 @@ export const selectCurrentProjectPages = createSelector(
 );
 
 export const selectCurrentProjectPageById = createSelector(
-  [selectCurrentProjectPages, (_: RootState, pageId: ID) => pageId],
-  (pages, pageId) => pages.find((page) => page.id === pageId)
+  [selectCurrentProject, (_: RootState, pageId: ID) => pageId],
+  (currentProject, pageId) =>
+    currentProject?.pages.find((page) => page.id === pageId) || null
+);
+
+// Workspace-specific selectors for page management
+export const selectCurrentProjectPageCount = createSelector(
+  [selectCurrentProject],
+  (currentProject) => currentProject?.pages.length || 0
+);
+
+export const selectCurrentProjectFirstPage = createSelector(
+  [selectCurrentProjectPages],
+  (pages) => pages.find((page) => page.order === 0) || pages[0] || null
+);
+
+export const selectCurrentProjectPageByOrder = createSelector(
+  [selectCurrentProject, (_: RootState, order: number) => order],
+  (currentProject, order) =>
+    currentProject?.pages.find((page) => page.order === order) || null
+);
+
+export const selectCurrentProjectSortedPages = createSelector(
+  [selectCurrentProjectPages],
+  (pages) => [...pages].sort((a, b) => a.order - b.order)
 );
 
 export const selectProjectsCount = createSelector(
@@ -139,4 +162,3 @@ export const selectPagesBySearch = createSelector(
     );
   }
 );
-

@@ -2,5 +2,6 @@
 // CUSTOM HOOKS EXPORTS
 // ============================================================================
 
-export * from "./useCanvas";
-export * from "./useAuth";
+export { useAuth } from "./useAuth";
+export { useCurrentProject } from "./useCurrentProject";
+export { usePageNavigation } from "./usePageNavigation";

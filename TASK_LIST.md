@@ -116,18 +116,21 @@ _Dependencies: Phase 1 & 2 completion_
   - Project creation with title input
   - Project deletion with confirmation
   - Project loading functionality
-  - Create Routes to the respective components
+  - Project editing (title/description updates)
   - **Estimated Time**: 3 hours
   - **Dependencies**: TASK-008
+  - **Note**: No additional routes needed - operations handled in dashboard
 
-### 3.2 Page Management
+### 3.2 Page Management Within Workspace
 
-- [ ] **TASK-010**: Create page management UI
-  - Page thumbnail sidebar
-  - Add/remove page buttons
-  - Page reordering functionality
+- [ ] **TASK-010**: Create page management UI within workspace
+  - Page thumbnail sidebar/tabs within workspace
+  - Add/remove page buttons in workspace
+  - Page reordering functionality within current project
+  - Page navigation within current project
   - **Estimated Time**: 3 hours
   - **Dependencies**: TASK-008
+  - **Note**: Pages are managed within the workspace, not as separate routes
 
 ---
 
