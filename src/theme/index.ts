@@ -221,6 +221,25 @@ export const responsive = {
     // Full width usage for canvas and drawing area
     fullWidth: true,
   },
+
+  // Grid responsive settings
+  grid: {
+    // Project cards grid breakpoints
+    projectCard: {
+      xs: 12, // 1 column on mobile
+      sm: 6, // 2 columns on tablet
+      md: 4, // 3 columns on small desktop
+      lg: 3, // 4 columns on desktop
+      xl: 2, // 6 columns on large desktop
+    },
+    // General content grid
+    content: {
+      xs: 12, // Full width on mobile
+      sm: 6, // Half width on tablet
+      md: 4, // Third width on desktop
+      lg: 3, // Quarter width on large desktop
+    },
+  },
 };
 
 export default theme;

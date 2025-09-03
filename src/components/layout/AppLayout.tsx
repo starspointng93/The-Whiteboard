@@ -13,9 +13,15 @@ import {
   MenuItem,
   IconButton,
   Divider,
+  Tab,
+  Tabs,
 } from "@mui/material";
+import {
+  Dashboard as DashboardIcon,
+  Edit as WorkspaceIcon,
+} from "@mui/icons-material";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 
 interface AppLayoutProps {
@@ -29,7 +35,15 @@ const AppLayout: React.FC<AppLayoutProps> = ({
 }) => {
   const { currentUser, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+
+  // Determine current tab based on route
+  const getCurrentTab = () => {
+    if (location.pathname.startsWith("/projects")) return 0;
+    if (location.pathname.startsWith("/workspace")) return 1;
+    return 0;
+  };
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -51,6 +65,17 @@ const AppLayout: React.FC<AppLayoutProps> = ({
     console.log("Profile clicked");
   };
 
+  const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
+    switch (newValue) {
+      case 0:
+        navigate("/projects");
+        break;
+      case 1:
+        navigate("/workspace");
+        break;
+    }
+  };
+
   return (
     <Box sx={{ display: "flex", flexDirection: "column", height: "100vh" }}>
       <AppBar position="static" elevation={1}>
@@ -59,13 +84,69 @@ const AppLayout: React.FC<AppLayoutProps> = ({
             variant="h6"
             component="div"
             sx={{
-              flexGrow: 1,
               fontSize: { xs: "1.1rem", sm: "1.25rem" },
               fontWeight: 600,
+              mr: { xs: 2, sm: 4 },
             }}
           >
             {title}
           </Typography>
+
+          {/* Navigation Tabs */}
+          <Tabs
+            value={getCurrentTab()}
+            onChange={handleTabChange}
+            sx={{
+              flexGrow: 1,
+              "& .MuiTab-root": {
+                color: "inherit",
+                opacity: 0.7,
+                "&.Mui-selected": {
+                  opacity: 1,
+                },
+              },
+              "& .MuiTabs-indicator": {
+                backgroundColor: "secondary.main",
+              },
+            }}
+          >
+            <Tab
+              icon={<DashboardIcon />}
+              label="Projects"
+              iconPosition="start"
+              sx={{ display: { xs: "none", sm: "flex" } }}
+            />
+            <Tab
+              icon={<WorkspaceIcon />}
+              label="Workspace"
+              iconPosition="start"
+              sx={{ display: { xs: "none", sm: "flex" } }}
+            />
+          </Tabs>
+
+          {/* Mobile Navigation */}
+          <Box sx={{ display: { xs: "flex", sm: "none" }, mr: 2 }}>
+            <Tabs
+              value={getCurrentTab()}
+              onChange={handleTabChange}
+              sx={{
+                "& .MuiTab-root": {
+                  color: "inherit",
+                  opacity: 0.7,
+                  minWidth: 48,
+                  "&.Mui-selected": {
+                    opacity: 1,
+                  },
+                },
+                "& .MuiTabs-indicator": {
+                  backgroundColor: "secondary.main",
+                },
+              }}
+            >
+              <Tab icon={<DashboardIcon />} />
+              <Tab icon={<WorkspaceIcon />} />
+            </Tabs>
+          </Box>
 
           {currentUser && (
             <Box

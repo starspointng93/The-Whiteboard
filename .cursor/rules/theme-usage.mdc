@@ -84,6 +84,33 @@ import { responsive } from "../../theme"; // For nested components
     }}>
 ```
 
+### Grid Components
+
+```typescript
+// ✅ CORRECT - Use responsive grid settings
+<Grid container spacing={responsive.spacing}>
+  {items.map((item) => (
+    <Grid {...responsive.grid.projectCard} key={item.id}>
+      <ProjectCard project={item} />
+    </Grid>
+  ))}
+</Grid>
+
+// ✅ CORRECT - Use content grid for general layouts
+<Grid container spacing={responsive.spacing}>
+  {content.map((item) => (
+    <Grid {...responsive.grid.content} key={item.id}>
+      <ContentCard item={item} />
+    </Grid>
+  ))}
+</Grid>
+
+// ❌ INCORRECT - Hardcoded grid breakpoints
+<Grid item xs={12} sm={6} md={4} lg={3}>
+// ❌ INCORRECT - Missing item prop
+<Grid {...responsive.grid.projectCard} key={item.id}>
+```
+
 ## Available Theme Utilities
 
 ### Responsive Spacing

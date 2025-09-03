@@ -1,6 +1,6 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import { AuthPage, ProtectedRoute } from "./components/auth";
-import { Workspace } from "./pages";
+import { Workspace, ProjectsPage } from "./pages";
 import { useAuth } from "./hooks/useAuth";
 
 export default function AppRoutes() {
@@ -48,6 +48,14 @@ export default function AppRoutes() {
 
       {/* Protected Routes */}
       <Route
+        path="/projects"
+        element={
+          <ProtectedRoute>
+            <ProjectsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/workspace"
         element={
           <ProtectedRoute>
@@ -61,7 +69,7 @@ export default function AppRoutes() {
         path="/"
         element={
           isAuthenticated ? (
-            <Navigate to="/workspace" replace />
+            <Navigate to="/projects" replace />
           ) : (
             <Navigate to="/auth/login" replace />
           )
@@ -73,7 +81,7 @@ export default function AppRoutes() {
         path="*"
         element={
           <Navigate
-            to={isAuthenticated ? "/workspace" : "/auth/login"}
+            to={isAuthenticated ? "/projects" : "/auth/login"}
             replace
           />
         }
