@@ -71,7 +71,7 @@ _Dependencies: Phase 1 completion_
 
 ### 2.1 Authentication System
 
-- [ ] **TASK-006**: Implement mock authentication system
+- [x] **TASK-006**: Implement mock authentication system
 
   - Create login/logout functionality
   - Add demo user credentials
@@ -79,7 +79,7 @@ _Dependencies: Phase 1 completion_
   - **Estimated Time**: 3 hours
   - **Dependencies**: TASK-001, TASK-003
 
-- [ ] **TASK-007**: Create authentication UI components
+- [x] **TASK-007**: Create authentication UI components
   - Login form component
   - User profile display
   - Logout functionality

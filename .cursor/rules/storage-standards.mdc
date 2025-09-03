@@ -1,0 +1,137 @@
+---
+description: Storage service standards and localStorage usage
+---
+
+# Storage Service Standards
+
+## Custom LocalStorage Service Usage
+
+- **ALWAYS** use our custom LocalStorageService instead of native localStorage
+- **NEVER** use localStorage directly in application code
+- Use specialized storage services for different data types
+
+```typescript
+// ✅ CORRECT - Custom storage service
+import { LocalStorageService } from "../services/localStorage/localStorageService";
+
+const userStorage = new LocalStorageService({
+  key: "user",
+  prefix: "whiteboard",
+  version: "1.0",
+});
+
+// Save data with metadata
+userStorage.set("preferences", userPreferences);
+
+// Load data with version checking
+const preferences = userStorage.get<UserPreferences>("preferences");
+
+// ❌ INCORRECT - Direct localStorage usage
+localStorage.setItem("user_preferences", JSON.stringify(data));
+const data = JSON.parse(localStorage.getItem("user_preferences") || "{}");
+```
+
+## Specialized Storage Services
+
+- Use ProjectStorageService for project data
+- Use CanvasStorageService for canvas elements
+- Use SettingsStorageService for user settings
+- Use MockAuthService storage methods for authentication
+
+```typescript
+// ✅ CORRECT - Specialized services
+import { ProjectStorageService } from "../services/localStorage/projectStorage";
+import { CanvasStorageService } from "../services/localStorage/canvasStorage";
+import { SettingsStorageService } from "../services/localStorage/settingsStorage";
+
+// Project operations
+await ProjectStorageService.saveProjects(projects);
+const projects = await ProjectStorageService.loadProjects();
+
+// Canvas operations
+await CanvasStorageService.saveCanvasElements(pageId, elements);
+const elements = await CanvasStorageService.loadCanvasElements(pageId);
+
+// Settings operations
+await SettingsStorageService.saveUserPreferences(preferences);
+const preferences = await SettingsStorageService.loadUserPreferences();
+```
+
+## Storage Service Features
+
+- Automatic versioning and migration support
+- Metadata tracking (creation time, size, etc.)
+- Error handling and graceful degradation
+- Export/import functionality for backups
+
+```typescript
+// ✅ CORRECT - Using advanced features
+const storageService = new LocalStorageService({
+  key: "myData",
+  prefix: "whiteboard",
+  version: "2.0",
+});
+
+// Get data with metadata
+const itemWithMeta = storageService.getWithMetadata<MyData>("key");
+if (itemWithMeta) {
+  console.log("Data:", itemWithMeta.data);
+  console.log("Created:", new Date(itemWithMeta.metadata.createdAt));
+}
+
+// Export for backup
+const backup = storageService.exportData();
+
+// Migration from old version
+storageService.migrate((key, data, oldVersion) => {
+  if (oldVersion === "1.0") {
+    // Transform data from v1.0 to v2.0
+    return transformData(data);
+  }
+  return data;
+});
+```
+
+## Error Handling
+
+- Always handle storage errors gracefully
+- Provide fallback values for missing data
+- Use try-catch blocks for storage operations
+
+```typescript
+// ✅ CORRECT - Proper error handling
+try {
+  const success = await ProjectStorageService.saveProjects(projects);
+  if (!success) {
+    console.warn("Failed to save projects, using memory storage");
+    // Fallback to memory storage or show user notification
+  }
+} catch (error) {
+  console.error("Storage error:", error);
+  // Handle error appropriately
+}
+
+// ✅ CORRECT - Fallback values
+const preferences = await SettingsStorageService.loadUserPreferences();
+// This always returns valid preferences with defaults
+```
+
+## Storage Keys and Versioning
+
+- Use descriptive, namespaced keys
+- Include version information in storage config
+- Plan for data migration when changing structure
+
+```typescript
+// ✅ CORRECT - Proper configuration
+const projectStorage = new LocalStorageService({
+  key: "projects", // Descriptive key
+  prefix: "whiteboard", // App namespace
+  version: "1.2", // Version for migration
+});
+
+// ✅ CORRECT - Consistent key naming
+const PROJECTS_KEY = "projects_list";
+const CURRENT_PROJECT_KEY = "current_project_id";
+const PROJECT_SETTINGS_KEY = "project_settings";
+```
