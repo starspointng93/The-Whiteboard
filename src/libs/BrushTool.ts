@@ -153,29 +153,8 @@ export class BrushTool extends BaseTool {
     return this.state.options as IBrushToolOptions;
   }
 
-  // Smooth line calculation (for future enhancement)
-  private smoothPoints(points: Position[]): Position[] {
-    if (points.length < 3) return points;
-
-    const smoothed: Position[] = [points[0]];
-
-    for (let i = 1; i < points.length - 1; i++) {
-      const prev = points[i - 1];
-      const current = points[i];
-      const next = points[i + 1];
-
-      // Simple smoothing using average
-      const smoothedPoint: Position = {
-        x: (prev.x + current.x + next.x) / 3,
-        y: (prev.y + current.y + next.y) / 3,
-      };
-
-      smoothed.push(smoothedPoint);
-    }
-
-    smoothed.push(points[points.length - 1]);
-    return smoothed;
-  }
+  // Note: Point smoothing could be implemented here for better drawing quality
+  // private smoothPoints(points: Position[]): Position[] { ... }
 
   // Get current stroke for preview
   getCurrentStroke(): Position[] {

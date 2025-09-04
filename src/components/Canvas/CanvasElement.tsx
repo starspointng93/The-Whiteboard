@@ -2,8 +2,9 @@
 // CANVAS ELEMENT RENDERER
 // ============================================================================
 
-import type { ICanvasElement, IBrushElement } from "../../types";
+import type { ICanvasElement, IBrushElement, IShapeElement } from "../../types";
 import BrushElement from "./BrushElement";
+import ShapeElement from "./ShapeElement";
 
 export interface CanvasElementProps {
   element: ICanvasElement;
@@ -27,8 +28,13 @@ const CanvasElement: React.FC<CanvasElementProps> = ({
       );
 
     case "shape":
-      // TODO: Implement shape element renderer
-      return null;
+      return (
+        <ShapeElement
+          element={element as IShapeElement}
+          isSelected={isSelected}
+          onSelect={() => onSelect?.(element.id)}
+        />
+      );
 
     case "text":
       // TODO: Implement text element renderer

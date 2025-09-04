@@ -5,11 +5,20 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { ICanvasEvent, ICanvasElement, ID } from "../types";
-import { BrushTool, EyedropperTool, ToolManager } from "../libs";
+import {
+  BrushTool,
+  EyedropperTool,
+  RectangleTool,
+  CircleTool,
+  TriangleTool,
+  ArrowTool,
+  ToolManager,
+} from "../libs";
 import type { IToolManagerCallbacks } from "../libs";
 import {
   selectCurrentTool,
   selectBrushTool,
+  selectShapeTool,
 } from "../features/tools/selectors";
 import { updatePage } from "../features/projects/reducer";
 import { setBrushColor } from "../features/tools/reducer";
@@ -20,6 +29,7 @@ export const useDrawingTool = () => {
   const dispatch = useDispatch();
   const currentTool = useSelector(selectCurrentTool);
   const brushToolConfig = useSelector(selectBrushTool);
+  const shapeToolConfig = useSelector(selectShapeTool);
 
   // Use custom hooks for project and page state
   const { currentProject } = useCurrentProject();
@@ -28,6 +38,10 @@ export const useDrawingTool = () => {
   const toolManagerRef = useRef<ToolManager | null>(null);
   const brushToolRef = useRef<BrushTool | null>(null);
   const eyedropperToolRef = useRef<EyedropperTool | null>(null);
+  const rectangleToolRef = useRef<RectangleTool | null>(null);
+  const circleToolRef = useRef<CircleTool | null>(null);
+  const triangleToolRef = useRef<TriangleTool | null>(null);
+  const arrowToolRef = useRef<ArrowTool | null>(null);
 
   // Use refs to store current values to avoid stale closures
   const currentProjectRef = useRef(currentProject);
@@ -134,11 +148,41 @@ export const useDrawingTool = () => {
     );
     eyedropperToolRef.current.updateColorSampledCallback(onColorSampled);
 
+    // Create and register shape tools
+    rectangleToolRef.current = new RectangleTool(shapeToolConfig, {
+      onElementCreate,
+      onElementUpdate,
+      onElementComplete,
+    });
+
+    circleToolRef.current = new CircleTool(shapeToolConfig, {
+      onElementCreate,
+      onElementUpdate,
+      onElementComplete,
+    });
+
+    triangleToolRef.current = new TriangleTool(shapeToolConfig, {
+      onElementCreate,
+      onElementUpdate,
+      onElementComplete,
+    });
+
+    arrowToolRef.current = new ArrowTool(shapeToolConfig, {
+      onElementCreate,
+      onElementUpdate,
+      onElementComplete,
+    });
+
+    // Register all tools
     toolManagerRef.current.registerTool("brush", brushToolRef.current);
     toolManagerRef.current.registerTool(
       "eyedropper",
       eyedropperToolRef.current
     );
+    toolManagerRef.current.registerTool("rectangle", rectangleToolRef.current);
+    toolManagerRef.current.registerTool("circle", circleToolRef.current);
+    toolManagerRef.current.registerTool("triangle", triangleToolRef.current);
+    toolManagerRef.current.registerTool("arrow", arrowToolRef.current);
 
     // Activate current tool
     toolManagerRef.current.activateTool(currentTool);
@@ -149,6 +193,7 @@ export const useDrawingTool = () => {
     onToolChange,
     onColorSampled,
     brushToolConfig,
+    shapeToolConfig,
     currentTool,
   ]);
 

@@ -18,6 +18,9 @@ import {
   NearMe as SelectIcon,
   Brush as BrushIcon,
   Rectangle as RectangleIcon,
+  Circle as CircleIcon,
+  ChangeHistory as TriangleIcon,
+  ArrowForward as ArrowIcon,
   TextFields as TextIcon,
   AutoFixHigh as EraserIcon,
   Undo as UndoIcon,
@@ -32,10 +35,12 @@ import {
   setCurrentTool,
   setBrushColor,
   setBrushStrokeWidth,
+  setShapeType,
 } from "../../features/tools/reducer";
 import {
   selectCurrentTool,
   selectBrushTool,
+  selectShapeTool,
 } from "../../features/tools/selectors";
 import { useCanvas } from "../../hooks";
 import { ColorPicker } from "../ColorPicker";
@@ -57,6 +62,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
   const dispatch = useDispatch();
   const currentTool = useSelector(selectCurrentTool);
   const brushTool = useSelector(selectBrushTool);
+  const shapeTool = useSelector(selectShapeTool);
   const {
     showGrid,
     gridSize,
@@ -84,6 +90,12 @@ const Toolbar: React.FC<ToolbarProps> = ({
   // Stroke width change handler
   const handleStrokeWidthChange = (strokeWidth: number) => {
     dispatch(setBrushStrokeWidth(strokeWidth));
+  };
+
+  // Shape tool selection handler
+  const handleShapeToolSelect = (shapeType: typeof shapeTool.shapeType) => {
+    dispatch(setShapeType(shapeType));
+    dispatch(setCurrentTool(shapeType)); // Use shape type as tool type
   };
 
   // Eyedropper activation handler
@@ -176,6 +188,33 @@ const Toolbar: React.FC<ToolbarProps> = ({
           backdropFilter: "blur(8px)",
           borderRadius: 2,
           border: "1px solid rgba(0, 0, 0, 0.1)",
+          // Scroll properties
+          maxHeight: isVertical ? "calc(100vh - 200px)" : "auto",
+          maxWidth: !isVertical ? "calc(100vw - 64px)" : "auto",
+          overflowY: isVertical ? "auto" : "visible",
+          overflowX: !isVertical ? "auto" : "visible",
+          // Custom scrollbar styling
+          "&::-webkit-scrollbar": {
+            width: isVertical ? "6px" : "auto",
+            height: !isVertical ? "6px" : "auto",
+          },
+          "&::-webkit-scrollbar-track": {
+            backgroundColor: "rgba(0, 0, 0, 0.05)",
+            borderRadius: "3px",
+          },
+          "&::-webkit-scrollbar-thumb": {
+            backgroundColor: "rgba(0, 0, 0, 0.2)",
+            borderRadius: "3px",
+            "&:hover": {
+              backgroundColor: "rgba(0, 0, 0, 0.4)",
+            },
+          },
+          // Smooth scrolling
+          scrollBehavior: "smooth",
+          // Hide scrollbar when not needed
+          "&:not(:hover)::-webkit-scrollbar": {
+            opacity: 0,
+          },
         }}
       >
         {/* Selection Tool */}
@@ -216,22 +255,81 @@ const Toolbar: React.FC<ToolbarProps> = ({
           </IconButton>
         </Tooltip>
 
-        {/* Shape Tool */}
-        <Tooltip title="Shapes (S)" placement={isVertical ? "right" : "top"}>
+        {/* Rectangle Tool */}
+        <Tooltip title="Rectangle (R)" placement={isVertical ? "right" : "top"}>
           <IconButton
-            onClick={() => handleToolSelect("shape")}
-            color={currentTool === "shape" ? "primary" : "default"}
+            onClick={() => handleShapeToolSelect("rectangle")}
+            color={currentTool === "rectangle" ? "primary" : "default"}
             size={compact ? "small" : "medium"}
             sx={{
               backgroundColor:
-                currentTool === "shape" ? "primary.light" : "transparent",
+                currentTool === "rectangle" ? "primary.light" : "transparent",
               "&:hover": {
                 backgroundColor:
-                  currentTool === "shape" ? "primary.light" : "action.hover",
+                  currentTool === "rectangle"
+                    ? "primary.light"
+                    : "action.hover",
               },
             }}
           >
             <RectangleIcon fontSize={compact ? "small" : "medium"} />
+          </IconButton>
+        </Tooltip>
+
+        {/* Circle Tool */}
+        <Tooltip title="Circle (C)" placement={isVertical ? "right" : "top"}>
+          <IconButton
+            onClick={() => handleShapeToolSelect("circle")}
+            color={currentTool === "circle" ? "primary" : "default"}
+            size={compact ? "small" : "medium"}
+            sx={{
+              backgroundColor:
+                currentTool === "circle" ? "primary.light" : "transparent",
+              "&:hover": {
+                backgroundColor:
+                  currentTool === "circle" ? "primary.light" : "action.hover",
+              },
+            }}
+          >
+            <CircleIcon fontSize={compact ? "small" : "medium"} />
+          </IconButton>
+        </Tooltip>
+
+        {/* Triangle Tool */}
+        <Tooltip title="Triangle (T)" placement={isVertical ? "right" : "top"}>
+          <IconButton
+            onClick={() => handleShapeToolSelect("triangle")}
+            color={currentTool === "triangle" ? "primary" : "default"}
+            size={compact ? "small" : "medium"}
+            sx={{
+              backgroundColor:
+                currentTool === "triangle" ? "primary.light" : "transparent",
+              "&:hover": {
+                backgroundColor:
+                  currentTool === "triangle" ? "primary.light" : "action.hover",
+              },
+            }}
+          >
+            <TriangleIcon fontSize={compact ? "small" : "medium"} />
+          </IconButton>
+        </Tooltip>
+
+        {/* Arrow Tool */}
+        <Tooltip title="Arrow (A)" placement={isVertical ? "right" : "top"}>
+          <IconButton
+            onClick={() => handleShapeToolSelect("arrow")}
+            color={currentTool === "arrow" ? "primary" : "default"}
+            size={compact ? "small" : "medium"}
+            sx={{
+              backgroundColor:
+                currentTool === "arrow" ? "primary.light" : "transparent",
+              "&:hover": {
+                backgroundColor:
+                  currentTool === "arrow" ? "primary.light" : "action.hover",
+              },
+            }}
+          >
+            <ArrowIcon fontSize={compact ? "small" : "medium"} />
           </IconButton>
         </Tooltip>
 
