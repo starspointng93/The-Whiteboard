@@ -4,7 +4,6 @@
 
 import { useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import type { RootState } from "../app/store";
 import { useCurrentProject } from "./useCurrentProject";
 import {
   addPage,
@@ -26,11 +25,10 @@ import type { ID } from "../types";
  */
 export const usePageNavigation = () => {
   const dispatch = useDispatch();
-  const { currentProject, sortedPages, pageCount, hasProject } =
-    useCurrentProject();
+  const { currentProject, sortedPages, pageCount } = useCurrentProject();
 
   // Get current page state from Redux
-  const currentPageId = useSelector(selectCurrentPageId);
+  //const currentPageId = useSelector(selectCurrentPageId);
   const currentPage = useSelector(selectCurrentPage);
   const currentPageIndex = useSelector(selectCurrentPageIndex);
 

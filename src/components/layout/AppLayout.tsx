@@ -6,7 +6,6 @@ import {
   AppBar,
   Toolbar,
   Typography,
-  Button,
   Box,
   Avatar,
   Menu,
@@ -65,7 +64,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
     console.log("Profile clicked");
   };
 
-  const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
+  const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
     switch (newValue) {
       case 0:
         navigate("/projects");

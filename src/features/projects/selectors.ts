@@ -4,7 +4,7 @@
 
 import { createSelector } from "@reduxjs/toolkit";
 import type { RootState } from "../../app/store";
-import type { IProject, IPage, ID } from "../../types";
+import type { ID } from "../../types";
 
 // Basic selectors
 export const selectProjectsState = (state: RootState) => state.projects;

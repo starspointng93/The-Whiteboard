@@ -4,7 +4,7 @@
 
 import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
-import type { IAuthState, IUser } from "../../types";
+import type { IAuthState } from "../../types";
 import {
   loginUser,
   registerUser,

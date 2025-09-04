@@ -7,8 +7,8 @@ import type { IProject, ID } from "../../types";
 import { ProjectStorageService } from "../../services/localStorage/projectStorage";
 
 // Storage keys
-const PROJECTS_STORAGE_KEY = "whiteboard_projects";
-const CURRENT_PROJECT_KEY = "whiteboard_current_project";
+// const PROJECTS_STORAGE_KEY = "whiteboard_projects";
+// const CURRENT_PROJECT_KEY = "whiteboard_current_project";
 
 /**
  * Load all projects from localStorage

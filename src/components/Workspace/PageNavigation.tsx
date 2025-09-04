@@ -23,7 +23,6 @@ import {
 } from "@mui/icons-material";
 import { useCurrentProject, usePageNavigation } from "../../hooks";
 import { responsive } from "../../theme";
-import type { IPage } from "../../types";
 
 interface PageNavigationProps {
   onAddPage?: () => void;
@@ -33,7 +32,6 @@ const PageNavigation: React.FC<PageNavigationProps> = ({ onAddPage }) => {
   const { currentProject, sortedPages, pageCount, hasProject } =
     useCurrentProject();
   const {
-    currentPage,
     currentPageIndex,
     goToPageByIndex,
     createNewPage,
@@ -46,7 +44,7 @@ const PageNavigation: React.FC<PageNavigationProps> = ({ onAddPage }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedPageId, setSelectedPageId] = useState<string | null>(null);
 
-  const handleTabChange = (event: React.SyntheticEvent, newIndex: number) => {
+  const handleTabChange = (_: React.SyntheticEvent, newIndex: number) => {
     goToPageByIndex(newIndex);
   };
 

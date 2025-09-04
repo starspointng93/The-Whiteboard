@@ -28,7 +28,7 @@ import DeleteProjectDialog from "./DeleteProjectDialog";
 import {
   createProject,
   duplicateProject,
-  removeProject,
+  //removeProject,
   setCurrentProject,
 } from "../../features/projects/reducer";
 

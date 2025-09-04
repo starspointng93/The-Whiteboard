@@ -4,7 +4,6 @@
 
 import { createSelector } from "@reduxjs/toolkit";
 import type { RootState } from "../../app/store";
-import type { ToolType } from "../../types";
 
 // Basic selectors
 export const selectToolsState = (state: RootState) => state.tools;

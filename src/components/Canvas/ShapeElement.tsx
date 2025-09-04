@@ -74,7 +74,7 @@ const ShapeElement: React.FC<ShapeElementProps> = ({
 
         // Horizontal arrow pointing right: shaft + triangular head
         const shaftLength = arrowWidth * 0.6; // 60% of total width for shaft
-        const headLength = arrowWidth * 0.4; // 40% of total width for head
+        //const headLength = arrowWidth * 0.4; // 40% of total width for head
         const shaftHeight = arrowHeight * 0.4; // 40% of total height for shaft thickness
 
         const arrowPoints = [

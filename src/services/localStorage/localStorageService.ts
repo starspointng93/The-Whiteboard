@@ -58,7 +58,7 @@ export class LocalStorageService {
   /**
    * Set data with metadata and versioning
    */
-  set<T>(key: string, value: T, options?: { compress?: boolean }): boolean {
+  set<T>(key: string, value: T, _?: { compress?: boolean }): boolean {
     try {
       if (!this.isStorageAvailable()) {
         console.warn("localStorage is not available");

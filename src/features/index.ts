@@ -6,7 +6,7 @@
 export * from "./auth/reducer";
 
 // Projects feature
-export * from "./projects/reducer";
+export { default as ProjectReducers } from "./projects/reducer";
 
 // Canvas feature
 export * from "./canvas/reducer";
