@@ -192,12 +192,17 @@ _Dependencies: Phase 4 completion_
   - **Estimated Time**: 4 hours
   - **Dependencies**: TASK-013
 
-- [ ] **TASK-015**: Add color picker functionality
+- [x] **TASK-015**: Add color picker functionality ✅
+
   - Color palette component
   - Custom color input
   - Eyedropper tool for color sampling
   - **Estimated Time**: 3 hours
   - **Dependencies**: TASK-014
+
+- [x] **TASK-015-1** Post edit: ✅
+  - Move the constant of color to the constant directory
+  - To get the brush to have similar popover to adjust the thickness
 
 ### 5.2 Shape Tools
 

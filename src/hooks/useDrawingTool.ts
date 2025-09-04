@@ -5,13 +5,14 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { ICanvasEvent, ICanvasElement, ID } from "../types";
-import { BrushTool, ToolManager } from "../libs";
+import { BrushTool, EyedropperTool, ToolManager } from "../libs";
 import type { IToolManagerCallbacks } from "../libs";
 import {
   selectCurrentTool,
   selectBrushTool,
 } from "../features/tools/selectors";
 import { updatePage } from "../features/projects/reducer";
+import { setBrushColor } from "../features/tools/reducer";
 import { useCurrentProject } from "./useCurrentProject";
 import { usePageNavigation } from "./usePageNavigation";
 
@@ -26,6 +27,7 @@ export const useDrawingTool = () => {
 
   const toolManagerRef = useRef<ToolManager | null>(null);
   const brushToolRef = useRef<BrushTool | null>(null);
+  const eyedropperToolRef = useRef<EyedropperTool | null>(null);
 
   // Use refs to store current values to avoid stale closures
   const currentProjectRef = useRef(currentProject);
@@ -93,6 +95,14 @@ export const useDrawingTool = () => {
     console.log("🔧 Tool changed to:", toolType);
   }, []);
 
+  const onColorSampled = useCallback(
+    (color: string) => {
+      console.log("🎨 Color sampled:", color);
+      dispatch(setBrushColor(color));
+    },
+    [dispatch]
+  );
+
   // Tool manager callbacks object with memoized functions
   const toolCallbacks: IToolManagerCallbacks = {
     onElementCreate,
@@ -113,7 +123,22 @@ export const useDrawingTool = () => {
       onElementComplete,
     });
 
+    // Create and register eyedropper tool
+    eyedropperToolRef.current = new EyedropperTool(
+      {},
+      {
+        onElementCreate,
+        onElementUpdate,
+        onElementComplete,
+      }
+    );
+    eyedropperToolRef.current.updateColorSampledCallback(onColorSampled);
+
     toolManagerRef.current.registerTool("brush", brushToolRef.current);
+    toolManagerRef.current.registerTool(
+      "eyedropper",
+      eyedropperToolRef.current
+    );
 
     // Activate current tool
     toolManagerRef.current.activateTool(currentTool);
@@ -122,6 +147,7 @@ export const useDrawingTool = () => {
     onElementUpdate,
     onElementComplete,
     onToolChange,
+    onColorSampled,
     brushToolConfig,
     currentTool,
   ]);

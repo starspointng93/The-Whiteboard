@@ -11,6 +11,7 @@ export type ToolType =
   | "shape"
   | "text"
   | "eraser"
+  | "eyedropper"
   | "image";
 
 export interface IToolState {

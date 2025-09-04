@@ -27,6 +27,10 @@ export interface IBrushElement extends IBaseElement {
   strokeWidth: number;
   lineCap: "round" | "square" | "butt";
   lineJoin: "round" | "bevel" | "miter";
+  scale: {
+    x: number;
+    y: number;
+  };
 }
 
 export interface IShapeElement extends IBaseElement {
@@ -88,4 +92,3 @@ export interface IViewport {
   pan: Position;
   size: Size;
 }
-

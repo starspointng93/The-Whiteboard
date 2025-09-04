@@ -28,9 +28,18 @@ import {
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { ToolType } from "../../types";
-import { setCurrentTool } from "../../features/tools/reducer";
-import { selectCurrentTool } from "../../features/tools/selectors";
+import {
+  setCurrentTool,
+  setBrushColor,
+  setBrushStrokeWidth,
+} from "../../features/tools/reducer";
+import {
+  selectCurrentTool,
+  selectBrushTool,
+} from "../../features/tools/selectors";
 import { useCanvas } from "../../hooks";
+import { ColorPicker } from "../ColorPicker";
+import { BrushSettings } from "../BrushSettings";
 
 export interface ToolbarProps {
   position?: "left" | "right" | "top" | "bottom";
@@ -47,6 +56,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
 }) => {
   const dispatch = useDispatch();
   const currentTool = useSelector(selectCurrentTool);
+  const brushTool = useSelector(selectBrushTool);
   const {
     showGrid,
     gridSize,
@@ -64,6 +74,21 @@ const Toolbar: React.FC<ToolbarProps> = ({
   // Tool selection handlers
   const handleToolSelect = (toolType: ToolType) => {
     dispatch(setCurrentTool(toolType));
+  };
+
+  // Color change handler
+  const handleColorChange = (color: string) => {
+    dispatch(setBrushColor(color));
+  };
+
+  // Stroke width change handler
+  const handleStrokeWidthChange = (strokeWidth: number) => {
+    dispatch(setBrushStrokeWidth(strokeWidth));
+  };
+
+  // Eyedropper activation handler
+  const handleEyedropperActivate = () => {
+    dispatch(setCurrentTool("eyedropper"));
   };
 
   // Grid toggle handler
@@ -250,6 +275,27 @@ const Toolbar: React.FC<ToolbarProps> = ({
 
         {!compact && (
           <>
+            <Divider
+              orientation={isVertical ? "horizontal" : "vertical"}
+              flexItem
+              sx={{ my: isVertical ? 1 : 0, mx: isVertical ? 0 : 1 }}
+            />
+
+            {/* Color Picker */}
+            <ColorPicker
+              selectedColor={brushTool.color}
+              onColorChange={handleColorChange}
+              onEyedropperActivate={handleEyedropperActivate}
+              size={compact ? "small" : "medium"}
+            />
+
+            {/* Brush Settings */}
+            <BrushSettings
+              strokeWidth={brushTool.strokeWidth}
+              onStrokeWidthChange={handleStrokeWidthChange}
+              size={compact ? "small" : "medium"}
+            />
+
             <Divider
               orientation={isVertical ? "horizontal" : "vertical"}
               flexItem
