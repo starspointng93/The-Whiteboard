@@ -170,7 +170,7 @@ export abstract class BaseTool {
         ...this.state.currentElement,
         ...updates,
         updatedAt: Date.now(),
-      };
+      } as ICanvasElement;
 
       this.state.currentElement = updatedElement;
       this.onElementUpdate?.(updatedElement.id, updates);

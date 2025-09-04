@@ -44,17 +44,20 @@ import {
   setTextFontWeight,
   setTextFontStyle,
   setTextAlign,
+  setEraserSize,
 } from "../../features/tools/reducer";
 import {
   selectCurrentTool,
   selectBrushTool,
   selectShapeTool,
   selectTextTool,
+  selectEraserTool,
 } from "../../features/tools/selectors";
 import { useCanvas } from "../../hooks";
 import { ColorPicker } from "../ColorPicker";
 import { BrushSettings } from "../BrushSettings";
 import { TextSettings } from "../TextSettings";
+import { EraserSettings } from "../EraserSettings";
 
 export interface ToolbarProps {
   position?: "left" | "right" | "top" | "bottom";
@@ -74,6 +77,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
   const brushTool = useSelector(selectBrushTool);
   const shapeTool = useSelector(selectShapeTool);
   const textTool = useSelector(selectTextTool);
+  const eraserTool = useSelector(selectEraserTool);
   const {
     showGrid,
     gridSize,
@@ -86,6 +90,8 @@ const Toolbar: React.FC<ToolbarProps> = ({
   const [gridSettingsAnchor, setGridSettingsAnchor] =
     useState<HTMLElement | null>(null);
   const [textSettingsAnchor, setTextSettingsAnchor] =
+    useState<HTMLElement | null>(null);
+  const [eraserSettingsAnchor, setEraserSettingsAnchor] =
     useState<HTMLElement | null>(null);
 
   const isVertical = orientation === "vertical";
@@ -156,6 +162,23 @@ const Toolbar: React.FC<ToolbarProps> = ({
   const handleTextSettingsClose = useCallback(() => {
     setTextSettingsAnchor(null);
   }, []);
+
+  // Eraser settings popover handlers
+  const handleEraserSettingsOpen = useCallback(
+    (event: React.MouseEvent<HTMLElement>) => {
+      setEraserSettingsAnchor(event.currentTarget);
+    },
+    []
+  );
+
+  const handleEraserSettingsClose = useCallback(() => {
+    setEraserSettingsAnchor(null);
+  }, []);
+
+  // Eraser tool handlers
+  const handleEraserSizeChange = (size: number) => {
+    dispatch(setEraserSize(size));
+  };
 
   // Eyedropper activation handler
   const handleEyedropperActivate = () => {
@@ -419,7 +442,12 @@ const Toolbar: React.FC<ToolbarProps> = ({
         {/* Eraser Tool */}
         <Tooltip title="Eraser (E)" placement={isVertical ? "right" : "top"}>
           <IconButton
-            onClick={() => handleToolSelect("eraser")}
+            onClick={(event) => {
+              handleToolSelect("eraser");
+              if (currentTool === "eraser") {
+                handleEraserSettingsOpen(event);
+              }
+            }}
             color={currentTool === "eraser" ? "primary" : "default"}
             size={compact ? "small" : "medium"}
             sx={{
@@ -627,6 +655,29 @@ const Toolbar: React.FC<ToolbarProps> = ({
             onFontStyleChange={handleTextFontStyleChange}
             onTextAlignChange={handleTextAlignChange}
             size={compact ? "small" : "medium"}
+          />
+        </Box>
+      </Popover>
+
+      {/* Eraser Settings Popover */}
+      <Popover
+        open={Boolean(eraserSettingsAnchor)}
+        anchorEl={eraserSettingsAnchor}
+        onClose={handleEraserSettingsClose}
+        anchorOrigin={{
+          vertical: "bottom",
+          horizontal: "left",
+        }}
+        transformOrigin={{
+          vertical: "top",
+          horizontal: "left",
+        }}
+      >
+        <Box sx={{ p: 1 }}>
+          <EraserSettings
+            size={eraserTool.size}
+            onSizeChange={handleEraserSizeChange}
+            componentSize={compact ? "small" : "medium"}
           />
         </Box>
       </Popover>

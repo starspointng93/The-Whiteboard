@@ -18,5 +18,7 @@ export { TriangleTool } from "./TriangleTool";
 export { ArrowTool } from "./ArrowTool";
 export { TextTool } from "./TextTool";
 export type { ITextToolOptions } from "./TextTool";
+export { EraserTool } from "./EraserTool";
+export type { IEraserToolOptions } from "./EraserTool";
 export { ToolManager } from "./ToolManager";
 export type { IToolManagerCallbacks } from "./ToolManager";

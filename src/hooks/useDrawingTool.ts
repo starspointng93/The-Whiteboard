@@ -13,6 +13,7 @@ import {
   TriangleTool,
   ArrowTool,
   TextTool,
+  EraserTool,
   ToolManager,
 } from "../libs";
 import type { IToolManagerCallbacks } from "../libs";
@@ -21,6 +22,7 @@ import {
   selectBrushTool,
   selectShapeTool,
   selectTextTool,
+  selectEraserTool,
 } from "../features/tools/selectors";
 import { updatePage } from "../features/projects/reducer";
 import { setBrushColor, setShapeFill } from "../features/tools/reducer";
@@ -33,6 +35,7 @@ export const useDrawingTool = (layerRef?: any) => {
   const brushToolConfig = useSelector(selectBrushTool);
   const shapeToolConfig = useSelector(selectShapeTool);
   const textToolConfig = useSelector(selectTextTool);
+  const eraserToolConfig = useSelector(selectEraserTool);
 
   // Use custom hooks for project and page state
   const { currentProject } = useCurrentProject();
@@ -46,6 +49,7 @@ export const useDrawingTool = (layerRef?: any) => {
   const triangleToolRef = useRef<TriangleTool | null>(null);
   const arrowToolRef = useRef<ArrowTool | null>(null);
   const textToolRef = useRef<TextTool | null>(null);
+  const eraserToolRef = useRef<EraserTool | null>(null);
 
   // Use refs to store current values to avoid stale closures
   const currentProjectRef = useRef(currentProject);
@@ -134,6 +138,25 @@ export const useDrawingTool = (layerRef?: any) => {
     [dispatch, currentTool]
   );
 
+  const onElementErase = useCallback(
+    (elementId: ID) => {
+      if (!currentProjectRef.current || !currentPageRef.current) return;
+
+      const updatedElements = currentPageRef.current.elements.filter(
+        (element) => element.id !== elementId
+      );
+
+      dispatch(
+        updatePage({
+          projectId: currentProjectRef.current.id,
+          pageId: currentPageRef.current.id,
+          updates: { elements: updatedElements },
+        })
+      );
+    },
+    [dispatch]
+  );
+
   // Tool manager callbacks object with memoized functions
   const toolCallbacks: IToolManagerCallbacks = {
     onElementCreate,
@@ -197,6 +220,14 @@ export const useDrawingTool = (layerRef?: any) => {
       onElementComplete,
     });
 
+    // Create and register eraser tool
+    eraserToolRef.current = new EraserTool(eraserToolConfig, {
+      onElementCreate,
+      onElementUpdate,
+      onElementComplete,
+      onElementErase,
+    });
+
     // Register all tools
     toolManagerRef.current.registerTool("brush", brushToolRef.current);
     toolManagerRef.current.registerTool(
@@ -208,6 +239,7 @@ export const useDrawingTool = (layerRef?: any) => {
     toolManagerRef.current.registerTool("triangle", triangleToolRef.current);
     toolManagerRef.current.registerTool("arrow", arrowToolRef.current);
     toolManagerRef.current.registerTool("text", textToolRef.current);
+    toolManagerRef.current.registerTool("eraser", eraserToolRef.current);
 
     // Activate current tool
     toolManagerRef.current.activateTool(currentTool);
@@ -220,6 +252,8 @@ export const useDrawingTool = (layerRef?: any) => {
     brushToolConfig,
     shapeToolConfig,
     textToolConfig,
+    eraserToolConfig,
+    onElementErase,
     currentTool,
     layerRef,
   ]);

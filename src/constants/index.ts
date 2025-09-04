@@ -119,6 +119,11 @@ export const MIN_BRUSH_SIZE = 1;
 export const MAX_BRUSH_SIZE = 50;
 export const BRUSH_SIZE_STEP = 1;
 
+// Eraser tool constants
+export const MIN_ERASER_SIZE = 5;
+export const MAX_ERASER_SIZE = 200;
+export const ERASER_SIZE_STEP = 5;
+
 // Additional app-specific constants
 export const APP_NAME = "Whiteboard";
 export const APP_VERSION = "1.0.0";

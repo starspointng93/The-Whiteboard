@@ -6,10 +6,17 @@ import { useRef, useEffect, useCallback, useState } from "react";
 import { Stage, Layer, Line } from "react-konva";
 import { Box } from "@mui/material";
 import type { ICanvasEvent, Position, Size } from "../../types";
-import { useCanvas, usePageNavigation, useDrawingTool } from "../../hooks";
+import {
+  useCanvas,
+  usePageNavigation,
+  useDrawingTool,
+  useCurrentProject,
+} from "../../hooks";
 import { useSelector, useDispatch } from "react-redux";
 import { selectEditingElementId } from "../../features/canvas/selectors";
 import { clearEditing } from "../../features/canvas/reducer";
+import { updatePage } from "../../features/projects/reducer";
+import type { ICanvasElement } from "../../types";
 import { MIN_ZOOM, MAX_ZOOM, ZOOM_STEP } from "../../constants";
 import ZoomControls from "./ZoomControls";
 import CanvasElement from "./CanvasElement";
@@ -28,6 +35,64 @@ const Canvas: React.FC<CanvasProps> = ({ className }) => {
 
   const dispatch = useDispatch();
   const editingElementId = useSelector(selectEditingElementId);
+  const { currentProject } = useCurrentProject();
+
+  // Helper function to check if an element intersects with the eraser
+  const isElementIntersectingWithEraser = useCallback(
+    (
+      element: ICanvasElement,
+      eraserPosition: Position,
+      eraserSize: number
+    ): boolean => {
+      const eraserRadius = eraserSize / 2;
+
+      // Calculate element bounds based on element type
+      let elementWidth = 0;
+      let elementHeight = 0;
+
+      if (
+        element.type === "shape" ||
+        element.type === "text" ||
+        element.type === "image"
+      ) {
+        elementWidth = (element as any).size?.width || 0;
+        elementHeight = (element as any).size?.height || 0;
+      } else if (element.type === "brush") {
+        // For brush elements, calculate bounds from points
+        const points = (element as any).points || [];
+        if (points.length > 0) {
+          const xs = points.map((p: Position) => p.x);
+          const ys = points.map((p: Position) => p.y);
+          elementWidth = Math.max(...xs) - Math.min(...xs);
+          elementHeight = Math.max(...ys) - Math.min(...ys);
+        }
+      }
+
+      const elementBounds = {
+        left: element.position.x,
+        top: element.position.y,
+        right: element.position.x + elementWidth,
+        bottom: element.position.y + elementHeight,
+      };
+
+      // Check if eraser circle intersects with element rectangle
+      const closestX = Math.max(
+        elementBounds.left,
+        Math.min(eraserPosition.x, elementBounds.right)
+      );
+      const closestY = Math.max(
+        elementBounds.top,
+        Math.min(eraserPosition.y, elementBounds.bottom)
+      );
+
+      const distanceX = eraserPosition.x - closestX;
+      const distanceY = eraserPosition.y - closestY;
+      const distanceSquared = distanceX * distanceX + distanceY * distanceY;
+
+      return distanceSquared <= eraserRadius * eraserRadius;
+    },
+    []
+  );
 
   // Canvas state and controls
   const {
@@ -84,6 +149,49 @@ const Canvas: React.FC<CanvasProps> = ({ className }) => {
     window.addEventListener("resize", updateSize);
     return () => window.removeEventListener("resize", updateSize);
   }, []);
+
+  // Handle erasing events from EraserTool
+  useEffect(() => {
+    const handleCanvasErase = (event: CustomEvent) => {
+      const { position, size } = event.detail;
+
+      if (!currentPage?.elements) return;
+
+      // Find elements that intersect with the eraser
+      const elementsToRemove: string[] = [];
+
+      currentPage.elements.forEach((element) => {
+        if (isElementIntersectingWithEraser(element, position, size)) {
+          elementsToRemove.push(element.id);
+        }
+      });
+
+      // Remove intersecting elements
+      if (elementsToRemove.length > 0) {
+        const updatedElements = currentPage.elements.filter(
+          (element) => !elementsToRemove.includes(element.id)
+        );
+
+        if (currentProject && currentPage) {
+          dispatch(
+            updatePage({
+              projectId: currentProject.id,
+              pageId: currentPage.id,
+              updates: { elements: updatedElements },
+            })
+          );
+        }
+      }
+    };
+
+    window.addEventListener("canvas-erase", handleCanvasErase as EventListener);
+    return () => {
+      window.removeEventListener(
+        "canvas-erase",
+        handleCanvasErase as EventListener
+      );
+    };
+  }, [currentProject, currentPage, dispatch]);
 
   // Keyboard shortcuts
   useEffect(() => {

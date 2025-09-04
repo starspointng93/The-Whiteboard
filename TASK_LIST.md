@@ -234,7 +234,7 @@ _Dependencies: Phase 4 completion_
 
 ### 5.4 Eraser Tool
 
-- [ ] **TASK-019**: Implement eraser functionality
+- [x] **TASK-019**: Implement eraser functionality
   - Eraser tool for removing parts of drawings
   - Adjustable eraser size
   - Clean erasing algorithm
