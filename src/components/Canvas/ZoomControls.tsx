@@ -28,7 +28,7 @@ const ZoomControls: React.FC<ZoomControlsProps> = ({
   const { zoom, zoomIn, zoomOut, zoomToFit, zoomToActualSize, setZoomLevel } =
     useCanvas();
 
-  const handleSliderChange = (event: Event, newValue: number | number[]) => {
+  const handleSliderChange = (_event: Event, newValue: number | number[]) => {
     if (typeof newValue === "number") {
       setZoomLevel(newValue);
     }

@@ -6,14 +6,10 @@ import { useRef, useEffect, useCallback, useState } from "react";
 import { Stage, Layer, Line } from "react-konva";
 import { Box } from "@mui/material";
 import type { ICanvasEvent, Position, Size } from "../../types";
-import { useCanvas, usePageNavigation } from "../../hooks";
-import {
-  DEFAULT_CANVAS_SIZE,
-  MIN_ZOOM,
-  MAX_ZOOM,
-  ZOOM_STEP,
-} from "../../constants";
+import { useCanvas, usePageNavigation, useDrawingTool } from "../../hooks";
+import { MIN_ZOOM, MAX_ZOOM, ZOOM_STEP } from "../../constants";
 import ZoomControls from "./ZoomControls";
+import CanvasElement from "./CanvasElement";
 import { Toolbar } from "../Toolbar";
 
 export interface CanvasProps {
@@ -35,7 +31,6 @@ const Canvas: React.FC<CanvasProps> = ({ className }) => {
     showGrid,
     gridSize,
     clearElementSelection,
-    startDrawing,
     stopDrawing,
     startDragging,
     stopDragging,
@@ -49,8 +44,16 @@ const Canvas: React.FC<CanvasProps> = ({ className }) => {
   } = useCanvas();
 
   // Project state
-
   const { currentPage } = usePageNavigation();
+
+  // Drawing tool integration
+  const {
+    handlePointerDown: handleToolPointerDown,
+    handlePointerMove: handleToolPointerMove,
+    handlePointerUp: handleToolPointerUp,
+    handleKeyDown: handleToolKeyDown,
+    getCurrentCursor: getToolCursor,
+  } = useDrawingTool();
 
   // Local state for container dimensions
   const [containerSize, setContainerSize] = useState<Size>({
@@ -119,6 +122,9 @@ const Canvas: React.FC<CanvasProps> = ({ className }) => {
         e.preventDefault();
         startDragging();
       }
+
+      // Delegate to drawing tool for tool-specific shortcuts
+      handleToolKeyDown(e);
     };
 
     const handleKeyUp = (e: KeyboardEvent) => {
@@ -141,6 +147,7 @@ const Canvas: React.FC<CanvasProps> = ({ className }) => {
     zoomToFit,
     zoomToActualSize,
     toggleGridVisibility,
+    handleToolKeyDown,
     startDragging,
     stopDragging,
   ]);
@@ -202,8 +209,8 @@ const Canvas: React.FC<CanvasProps> = ({ className }) => {
           }
           return;
         } else if (touches.length === 1) {
-          // Single touch - start drawing
-          startDrawing();
+          // Single touch - delegate to drawing tool
+          handleToolPointerDown(canvasEvent);
         }
       } else {
         // Mouse events
@@ -214,8 +221,8 @@ const Canvas: React.FC<CanvasProps> = ({ className }) => {
 
         // Handle different mouse buttons
         if (e.evt.button === 0) {
-          // Left click - start drawing or selection
-          startDrawing();
+          // Left click - delegate to drawing tool
+          handleToolPointerDown(canvasEvent);
         } else if (e.evt.button === 1) {
           // Middle click - start panning
           startDragging();
@@ -225,7 +232,7 @@ const Canvas: React.FC<CanvasProps> = ({ className }) => {
 
       console.log("Canvas pointer down:", canvasEvent);
     },
-    [clearElementSelection, startDrawing, startDragging, zoom, pan]
+    [clearElementSelection, handleToolPointerDown, startDragging, zoom, pan]
   );
 
   const handlePointerMove = useCallback(
@@ -314,15 +321,16 @@ const Canvas: React.FC<CanvasProps> = ({ className }) => {
         }
 
         // Handle drawing
-        if (isDrawing && e.evt.buttons === 1 && !isDragging) {
-          // Left mouse button (not panning)
-          console.log("Canvas drawing:", canvasEvent);
+        if (e.evt.buttons === 1 && !isDragging) {
+          // Left mouse button (not panning) - delegate to drawing tool
+          handleToolPointerMove(canvasEvent);
         }
       }
     },
     [
       panTo,
       setZoomLevel,
+      handleToolPointerMove,
       zoom,
       pan,
       isDragging,
@@ -362,11 +370,26 @@ const Canvas: React.FC<CanvasProps> = ({ className }) => {
         }
       }
 
+      // Delegate to drawing tool if applicable
+      if (pointerPosition) {
+        const canvasEvent: ICanvasEvent = {
+          type: "mouseup",
+          position: {
+            x: (pointerPosition.x - pan.x) / zoom,
+            y: (pointerPosition.y - pan.y) / zoom,
+          },
+          ctrlKey: e.evt.ctrlKey || false,
+          shiftKey: e.evt.shiftKey || false,
+          altKey: e.evt.altKey || false,
+        };
+        handleToolPointerUp(canvasEvent);
+      }
+
       // End drawing and dragging
       stopDrawing();
       stopDragging();
     },
-    [stopDrawing, stopDragging, zoom, pan]
+    [handleToolPointerUp, stopDrawing, stopDragging, zoom, pan]
   );
 
   // Handle wheel events for zooming
@@ -454,7 +477,7 @@ const Canvas: React.FC<CanvasProps> = ({ className }) => {
         width: "100%",
         height: "100%",
         overflow: "hidden",
-        cursor: isDragging ? "grabbing" : isDrawing ? "crosshair" : "default",
+        cursor: isDragging ? "grabbing" : getToolCursor(),
         backgroundColor: currentPage?.background || "#ffffff",
         position: "relative",
       }}
@@ -480,12 +503,18 @@ const Canvas: React.FC<CanvasProps> = ({ className }) => {
           {/* Grid */}
           {renderGrid()}
 
-          {/* Canvas elements will be rendered here */}
-          {currentPage?.elements?.map(() => {
-            // TODO: Render different element types
-            // This will be implemented in future tasks
-            return null;
-          })}
+          {/* Canvas elements */}
+          {currentPage?.elements?.map((element) => (
+            <CanvasElement
+              key={element.id}
+              element={element}
+              isSelected={false} // TODO: Connect to selection state
+              onSelect={(elementId) => {
+                console.log("Element selected:", elementId);
+                // TODO: Connect to selection actions
+              }}
+            />
+          ))}
         </Layer>
       </Stage>
 

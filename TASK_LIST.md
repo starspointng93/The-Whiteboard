@@ -184,7 +184,7 @@ _Dependencies: Phase 4 completion_
 
   - Implement the toggle grid
 
-- [ ] **TASK-014**: Implement brush drawing tool
+- [x] **TASK-014**: Implement brush drawing tool ✅
 
   - Free-hand drawing functionality
   - Adjustable brush thickness
