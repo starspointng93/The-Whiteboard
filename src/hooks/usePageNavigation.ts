@@ -14,7 +14,6 @@ import {
   duplicatePage,
 } from "../features/projects/reducer";
 import {
-  selectCurrentPageId,
   selectCurrentPage,
   selectCurrentPageIndex,
 } from "../features/projects/selectors";

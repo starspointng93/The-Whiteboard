@@ -4,7 +4,7 @@
 
 import { useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import type { RootState } from "../app/store";
+
 import type { Position, ID } from "../types";
 import {
   setZoom,
@@ -14,7 +14,6 @@ import {
   addToSelection,
   removeFromSelection,
   clearSelection,
-  setClipboard,
   setDrawing,
   setDragging,
   toggleGrid,

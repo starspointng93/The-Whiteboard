@@ -125,7 +125,7 @@ export abstract class BaseTool {
     this.onOptionsUpdate(this.state.options);
   }
 
-  protected onOptionsUpdate(options: IToolOptions): void {
+  protected onOptionsUpdate(_: IToolOptions): void {
     // Override in subclasses if needed
   }
 
