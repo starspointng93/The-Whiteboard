@@ -36,7 +36,6 @@ export class ToolManager {
 
   // Tool activation
   activateTool(toolType: ToolType): boolean {
-    debugger;
     const tool = this.tools.get(toolType);
     if (!tool) {
       console.warn(`Tool ${toolType} not found`);

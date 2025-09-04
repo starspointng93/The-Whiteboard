@@ -70,6 +70,7 @@ const projectSlice = createSlice({
 
       state.projects.push(newProject);
       state.currentProject = newProject;
+      state.currentPageId = pageId; // Set the current page to the newly created page
     },
 
     addProject: (state, action: PayloadAction<IProject>) => {
@@ -107,7 +108,7 @@ const projectSlice = createSlice({
           ...originalProject,
           id: newProjectId,
           title: `${originalProject.title} (Copy)`,
-          pages: originalProject.pages.map((page, index) => ({
+          pages: originalProject.pages.map((page) => ({
             ...page,
             id: generateId(),
             projectId: newProjectId,

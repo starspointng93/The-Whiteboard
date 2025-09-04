@@ -173,7 +173,8 @@ export abstract class BaseTool {
       };
 
       this.state.currentElement = updatedElement;
-      this.onElementUpdate?.(updatedElement.id, updates);
+      // Pass the complete updated element, not just the partial updates
+      this.onElementUpdate?.(updatedElement.id, updatedElement);
     }
   }
 
