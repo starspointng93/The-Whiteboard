@@ -17,8 +17,6 @@ const ShapeElement: React.FC<ShapeElementProps> = ({
   onSelect,
 }) => {
   const commonProps = {
-    x: element.position.x,
-    y: element.position.y,
     fill: element.fill,
     stroke: element.stroke,
     strokeWidth: element.strokeWidth,
@@ -35,6 +33,8 @@ const ShapeElement: React.FC<ShapeElementProps> = ({
         return (
           <Rect
             {...commonProps}
+            x={element.position.x}
+            y={element.position.y}
             width={element.size.width}
             height={element.size.height}
           />
@@ -72,31 +72,33 @@ const ShapeElement: React.FC<ShapeElementProps> = ({
         const arrowX = element.position.x;
         const arrowY = element.position.y;
 
-        // Arrow shape: shaft + arrowhead
-        const shaftHeight = arrowHeight * 0.3;
-        const headHeight = arrowHeight * 0.7;
-        const headWidth = arrowWidth * 0.6;
+        // Horizontal arrow pointing right: shaft + triangular head
+        const shaftLength = arrowWidth * 0.6; // 60% of total width for shaft
+        const headLength = arrowWidth * 0.4; // 40% of total width for head
+        const shaftHeight = arrowHeight * 0.4; // 40% of total height for shaft thickness
 
         const arrowPoints = [
-          // Shaft (left side)
-          arrowX + (arrowWidth - shaftHeight) / 2,
+          // Start from top left of shaft
+          arrowX,
+          arrowY + (arrowHeight - shaftHeight) / 2,
+          // Top of shaft to head connection
+          arrowX + shaftLength,
+          arrowY + (arrowHeight - shaftHeight) / 2,
+          // Top of arrowhead (full height)
+          arrowX + shaftLength,
           arrowY,
-          arrowX + (arrowWidth - shaftHeight) / 2,
-          arrowY + arrowHeight - headHeight,
-          // Head (left side)
-          arrowX + (arrowWidth - headWidth) / 2,
-          arrowY + arrowHeight - headHeight,
-          // Arrow tip
-          arrowX + arrowWidth / 2,
+          // Arrow tip (right center)
+          arrowX + arrowWidth,
+          arrowY + arrowHeight / 2,
+          // Bottom of arrowhead (full height)
+          arrowX + shaftLength,
           arrowY + arrowHeight,
-          // Head (right side)
-          arrowX + (arrowWidth + headWidth) / 2,
-          arrowY + arrowHeight - headHeight,
-          // Shaft (right side)
-          arrowX + (arrowWidth + shaftHeight) / 2,
-          arrowY + arrowHeight - headHeight,
-          arrowX + (arrowWidth + shaftHeight) / 2,
-          arrowY,
+          // Bottom of shaft from head connection
+          arrowX + shaftLength,
+          arrowY + (arrowHeight - shaftHeight) / 2 + shaftHeight,
+          // Bottom left of shaft
+          arrowX,
+          arrowY + (arrowHeight - shaftHeight) / 2 + shaftHeight,
         ];
 
         return <Line {...commonProps} points={arrowPoints} closed={true} />;
@@ -106,6 +108,8 @@ const ShapeElement: React.FC<ShapeElementProps> = ({
         return (
           <Rect
             {...commonProps}
+            x={element.position.x}
+            y={element.position.y}
             width={element.size.width}
             height={element.size.height}
           />

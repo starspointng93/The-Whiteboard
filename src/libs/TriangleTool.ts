@@ -30,4 +30,23 @@ export class TriangleTool extends ShapeTool {
       shapeType: "triangle",
     };
   }
+
+  onPointerMove(event: any): void {
+    if (!this.isActive() || !this.isDrawing() || !this.startPosition) return;
+
+    // Calculate size based on current position
+    const width = Math.abs(event.position.x - this.startPosition.x);
+    const height = Math.abs(event.position.y - this.startPosition.y);
+
+    // Calculate position (top-left corner)
+    const x = Math.min(this.startPosition.x, event.position.x);
+    const y = Math.min(this.startPosition.y, event.position.y);
+
+    // Update current element
+    this.updateCurrentElement({
+      position: { x, y },
+      size: { width, height },
+      updatedAt: Date.now(),
+    });
+  }
 }
