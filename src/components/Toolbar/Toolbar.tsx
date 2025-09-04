@@ -28,7 +28,7 @@ import {
   Grid3x3 as GridIcon,
   Settings as SettingsIcon,
 } from "@mui/icons-material";
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { ToolType } from "../../types";
 import {
@@ -38,15 +38,23 @@ import {
   setShapeType,
   setShapeFill,
   setShapeStroke,
+  setTextFontSize,
+  setTextColor,
+  setTextFontFamily,
+  setTextFontWeight,
+  setTextFontStyle,
+  setTextAlign,
 } from "../../features/tools/reducer";
 import {
   selectCurrentTool,
   selectBrushTool,
   selectShapeTool,
+  selectTextTool,
 } from "../../features/tools/selectors";
 import { useCanvas } from "../../hooks";
 import { ColorPicker } from "../ColorPicker";
 import { BrushSettings } from "../BrushSettings";
+import { TextSettings } from "../TextSettings";
 
 export interface ToolbarProps {
   position?: "left" | "right" | "top" | "bottom";
@@ -65,6 +73,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
   const currentTool = useSelector(selectCurrentTool);
   const brushTool = useSelector(selectBrushTool);
   const shapeTool = useSelector(selectShapeTool);
+  const textTool = useSelector(selectTextTool);
   const {
     showGrid,
     gridSize,
@@ -75,6 +84,8 @@ const Toolbar: React.FC<ToolbarProps> = ({
   } = useCanvas();
 
   const [gridSettingsAnchor, setGridSettingsAnchor] =
+    useState<HTMLElement | null>(null);
+  const [textSettingsAnchor, setTextSettingsAnchor] =
     useState<HTMLElement | null>(null);
 
   const isVertical = orientation === "vertical";
@@ -108,6 +119,43 @@ const Toolbar: React.FC<ToolbarProps> = ({
   const handleShapeStrokeChange = (color: string) => {
     dispatch(setShapeStroke(color));
   };
+
+  // Text tool handlers
+  const handleTextFontSizeChange = (size: number) => {
+    dispatch(setTextFontSize(size));
+  };
+
+  const handleTextColorChange = (color: string) => {
+    dispatch(setTextColor(color));
+  };
+
+  const handleTextFontFamilyChange = (family: string) => {
+    dispatch(setTextFontFamily(family));
+  };
+
+  const handleTextFontWeightChange = (weight: "normal" | "bold") => {
+    dispatch(setTextFontWeight(weight));
+  };
+
+  const handleTextFontStyleChange = (style: "normal" | "italic") => {
+    dispatch(setTextFontStyle(style));
+  };
+
+  const handleTextAlignChange = (align: "left" | "center" | "right") => {
+    dispatch(setTextAlign(align));
+  };
+
+  // Text settings popover handlers
+  const handleTextSettingsOpen = useCallback(
+    (event: React.MouseEvent<HTMLElement>) => {
+      setTextSettingsAnchor(event.currentTarget);
+    },
+    []
+  );
+
+  const handleTextSettingsClose = useCallback(() => {
+    setTextSettingsAnchor(null);
+  }, []);
 
   // Eyedropper activation handler
   const handleEyedropperActivate = () => {
@@ -347,7 +395,12 @@ const Toolbar: React.FC<ToolbarProps> = ({
         {/* Text Tool */}
         <Tooltip title="Text (T)" placement={isVertical ? "right" : "top"}>
           <IconButton
-            onClick={() => handleToolSelect("text")}
+            onClick={(event) => {
+              handleToolSelect("text");
+              if (currentTool === "text") {
+                handleTextSettingsOpen(event);
+              }
+            }}
             color={currentTool === "text" ? "primary" : "default"}
             size={compact ? "small" : "medium"}
             sx={{
@@ -541,6 +594,39 @@ const Toolbar: React.FC<ToolbarProps> = ({
                 fontSize: "0.875rem",
               },
             }}
+          />
+        </Box>
+      </Popover>
+
+      {/* Text Settings Popover */}
+      <Popover
+        open={Boolean(textSettingsAnchor)}
+        anchorEl={textSettingsAnchor}
+        onClose={handleTextSettingsClose}
+        anchorOrigin={{
+          vertical: "bottom",
+          horizontal: "left",
+        }}
+        transformOrigin={{
+          vertical: "top",
+          horizontal: "left",
+        }}
+      >
+        <Box sx={{ p: 1 }}>
+          <TextSettings
+            fontSize={textTool.fontSize}
+            fontFamily={textTool.fontFamily}
+            color={textTool.color}
+            fontWeight={textTool.fontWeight}
+            fontStyle={textTool.fontStyle}
+            textAlign={textTool.textAlign}
+            onFontSizeChange={handleTextFontSizeChange}
+            onFontFamilyChange={handleTextFontFamilyChange}
+            onColorChange={handleTextColorChange}
+            onFontWeightChange={handleTextFontWeightChange}
+            onFontStyleChange={handleTextFontStyleChange}
+            onTextAlignChange={handleTextAlignChange}
+            size={compact ? "small" : "medium"}
           />
         </Box>
       </Popover>

@@ -100,6 +100,24 @@ const toolsSlice = createSlice({
     setTextColor: (state, action: PayloadAction<string>) => {
       state.text.color = action.payload;
     },
+    setTextFontFamily: (state, action: PayloadAction<string>) => {
+      state.text.fontFamily = action.payload;
+    },
+    setTextFontWeight: (
+      state,
+      action: PayloadAction<ITextTool["fontWeight"]>
+    ) => {
+      state.text.fontWeight = action.payload;
+    },
+    setTextFontStyle: (
+      state,
+      action: PayloadAction<ITextTool["fontStyle"]>
+    ) => {
+      state.text.fontStyle = action.payload;
+    },
+    setTextAlign: (state, action: PayloadAction<ITextTool["textAlign"]>) => {
+      state.text.textAlign = action.payload;
+    },
 
     // Eraser tool settings
     setEraserTool: (state, action: PayloadAction<Partial<IEraserTool>>) => {
@@ -130,6 +148,10 @@ export const {
   setTextTool,
   setTextFontSize,
   setTextColor,
+  setTextFontFamily,
+  setTextFontWeight,
+  setTextFontStyle,
+  setTextAlign,
   setEraserTool,
   setEraserSize,
   resetAllTools,

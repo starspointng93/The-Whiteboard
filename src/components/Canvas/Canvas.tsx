@@ -7,6 +7,9 @@ import { Stage, Layer, Line } from "react-konva";
 import { Box } from "@mui/material";
 import type { ICanvasEvent, Position, Size } from "../../types";
 import { useCanvas, usePageNavigation, useDrawingTool } from "../../hooks";
+import { useSelector, useDispatch } from "react-redux";
+import { selectEditingElementId } from "../../features/canvas/selectors";
+import { clearEditing } from "../../features/canvas/reducer";
 import { MIN_ZOOM, MAX_ZOOM, ZOOM_STEP } from "../../constants";
 import ZoomControls from "./ZoomControls";
 import CanvasElement from "./CanvasElement";
@@ -22,6 +25,9 @@ const Canvas: React.FC<CanvasProps> = ({ className }) => {
   const stageRef = useRef<any>(null);
   const layerRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const dispatch = useDispatch();
+  const editingElementId = useSelector(selectEditingElementId);
 
   // Canvas state and controls
   const {
@@ -91,6 +97,13 @@ const Canvas: React.FC<CanvasProps> = ({ className }) => {
 
       if (isInputFocused) return;
 
+      // Handle escape key to exit editing mode
+      if (e.key === "Escape" && editingElementId) {
+        e.preventDefault();
+        dispatch(clearEditing());
+        return;
+      }
+
       if (e.ctrlKey || e.metaKey) {
         switch (e.key) {
           case "=":
@@ -151,6 +164,8 @@ const Canvas: React.FC<CanvasProps> = ({ className }) => {
     handleToolKeyDown,
     startDragging,
     stopDragging,
+    editingElementId,
+    dispatch,
   ]);
 
   // Touch state for multi-touch gestures
@@ -510,6 +525,7 @@ const Canvas: React.FC<CanvasProps> = ({ className }) => {
               key={element.id}
               element={element}
               isSelected={false} // TODO: Connect to selection state
+              isEditing={editingElementId === element.id}
               onSelect={(elementId) => {
                 console.log("Element selected:", elementId);
                 // TODO: Connect to selection actions

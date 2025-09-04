@@ -10,5 +10,7 @@ export { default as BrushElement } from "./BrushElement";
 export type { BrushElementProps } from "./BrushElement";
 export { default as ShapeElement } from "./ShapeElement";
 export type { ShapeElementProps } from "./ShapeElement";
+export { default as TextElement } from "./TextElement";
+export type { TextElementProps } from "./TextElement";
 export { default as CanvasElement } from "./CanvasElement";
 export type { CanvasElementProps } from "./CanvasElement";

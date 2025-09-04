@@ -85,6 +85,7 @@ export interface ICanvasState {
   showGrid: boolean;
   snapToGrid: boolean;
   gridSize: number;
+  editingElementId: ID | null;
 }
 
 export interface IViewport {

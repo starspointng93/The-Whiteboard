@@ -18,6 +18,7 @@ const initialState: ICanvasState = {
   showGrid: false,
   snapToGrid: false,
   gridSize: 20,
+  editingElementId: null,
 };
 
 const canvasSlice = createSlice({
@@ -82,6 +83,14 @@ const canvasSlice = createSlice({
     toggleSnapToGrid: (state) => {
       state.snapToGrid = !state.snapToGrid;
     },
+
+    // Element editing
+    setEditingElement: (state, action: PayloadAction<ID | null>) => {
+      state.editingElementId = action.payload;
+    },
+    clearEditing: (state) => {
+      state.editingElementId = null;
+    },
   },
 });
 
@@ -100,6 +109,8 @@ export const {
   toggleGrid,
   setGridSize,
   toggleSnapToGrid,
+  setEditingElement,
+  clearEditing,
 } = canvasSlice.actions;
 
 export default canvasSlice.reducer;

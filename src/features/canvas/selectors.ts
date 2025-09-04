@@ -17,6 +17,8 @@ export const selectShowGrid = (state: RootState) => state.canvas.showGrid;
 export const selectGridSize = (state: RootState) => state.canvas.gridSize;
 export const selectSnapToGrid = (state: RootState) => state.canvas.snapToGrid;
 export const selectClipboard = (state: RootState) => state.canvas.clipboard;
+export const selectEditingElementId = (state: RootState) =>
+  state.canvas.editingElementId;
 
 // Computed selectors
 export const selectViewport = createSelector(

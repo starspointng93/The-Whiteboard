@@ -16,5 +16,7 @@ export { RectangleTool } from "./RectangleTool";
 export { CircleTool } from "./CircleTool";
 export { TriangleTool } from "./TriangleTool";
 export { ArrowTool } from "./ArrowTool";
+export { TextTool } from "./TextTool";
+export type { ITextToolOptions } from "./TextTool";
 export { ToolManager } from "./ToolManager";
 export type { IToolManagerCallbacks } from "./ToolManager";

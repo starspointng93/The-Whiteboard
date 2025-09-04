@@ -224,7 +224,7 @@ _Dependencies: Phase 4 completion_
 
 ### 5.3 Text Tool
 
-- [ ] **TASK-018**: Implement text tool
+- [x] **TASK-018**: Implement text tool
   - Text box creation
   - Font size adjustment
   - Basic font family selection

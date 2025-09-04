@@ -12,6 +12,7 @@ import {
   CircleTool,
   TriangleTool,
   ArrowTool,
+  TextTool,
   ToolManager,
 } from "../libs";
 import type { IToolManagerCallbacks } from "../libs";
@@ -19,6 +20,7 @@ import {
   selectCurrentTool,
   selectBrushTool,
   selectShapeTool,
+  selectTextTool,
 } from "../features/tools/selectors";
 import { updatePage } from "../features/projects/reducer";
 import { setBrushColor, setShapeFill } from "../features/tools/reducer";
@@ -30,6 +32,7 @@ export const useDrawingTool = (layerRef?: any) => {
   const currentTool = useSelector(selectCurrentTool);
   const brushToolConfig = useSelector(selectBrushTool);
   const shapeToolConfig = useSelector(selectShapeTool);
+  const textToolConfig = useSelector(selectTextTool);
 
   // Use custom hooks for project and page state
   const { currentProject } = useCurrentProject();
@@ -42,6 +45,7 @@ export const useDrawingTool = (layerRef?: any) => {
   const circleToolRef = useRef<CircleTool | null>(null);
   const triangleToolRef = useRef<TriangleTool | null>(null);
   const arrowToolRef = useRef<ArrowTool | null>(null);
+  const textToolRef = useRef<TextTool | null>(null);
 
   // Use refs to store current values to avoid stale closures
   const currentProjectRef = useRef(currentProject);
@@ -186,6 +190,13 @@ export const useDrawingTool = (layerRef?: any) => {
       onElementComplete,
     });
 
+    // Create and register text tool
+    textToolRef.current = new TextTool(textToolConfig, {
+      onElementCreate,
+      onElementUpdate,
+      onElementComplete,
+    });
+
     // Register all tools
     toolManagerRef.current.registerTool("brush", brushToolRef.current);
     toolManagerRef.current.registerTool(
@@ -196,6 +207,7 @@ export const useDrawingTool = (layerRef?: any) => {
     toolManagerRef.current.registerTool("circle", circleToolRef.current);
     toolManagerRef.current.registerTool("triangle", triangleToolRef.current);
     toolManagerRef.current.registerTool("arrow", arrowToolRef.current);
+    toolManagerRef.current.registerTool("text", textToolRef.current);
 
     // Activate current tool
     toolManagerRef.current.activateTool(currentTool);
@@ -207,6 +219,7 @@ export const useDrawingTool = (layerRef?: any) => {
     onColorSampled,
     brushToolConfig,
     shapeToolConfig,
+    textToolConfig,
     currentTool,
     layerRef,
   ]);
