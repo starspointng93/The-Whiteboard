@@ -59,7 +59,7 @@ export abstract class ShapeTool extends BaseTool {
     });
   }
 
-  onPointerUp(event: ICanvasEvent): void {
+  onPointerUp(_event: ICanvasEvent): void {
     if (!this.isActive() || !this.isDrawing()) return;
 
     if (this.state.currentElement) {

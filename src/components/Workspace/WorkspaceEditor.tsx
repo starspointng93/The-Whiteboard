@@ -86,7 +86,6 @@ const WorkspaceEditor: React.FC = () => {
           elevation={2}
           sx={{
             height: "100%",
-
             position: "relative",
             bgcolor: "background.paper",
             overflow: "hidden",

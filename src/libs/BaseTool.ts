@@ -125,7 +125,7 @@ export abstract class BaseTool {
     this.onOptionsUpdate(this.state.options);
   }
 
-  protected onOptionsUpdate(options: IToolOptions): void {
+  protected onOptionsUpdate(_options: IToolOptions): void {
     // Override in subclasses if needed
   }
 
@@ -170,7 +170,7 @@ export abstract class BaseTool {
         ...this.state.currentElement,
         ...updates,
         updatedAt: Date.now(),
-      };
+      } as ICanvasElement;
 
       this.state.currentElement = updatedElement;
       // Pass the complete updated element, not just the partial updates
@@ -181,6 +181,26 @@ export abstract class BaseTool {
   protected createElement(element: ICanvasElement): void {
     this.state.currentElement = element;
     this.onElementCreate?.(element);
+  }
+
+  protected startElement(element: ICanvasElement): void {
+    this.state.currentElement = element;
+    this.state.isDrawing = true;
+    this.onElementCreate?.(element);
+  }
+
+  protected completeElement(): void {
+    if (this.state.currentElement) {
+      this.onElementComplete?.(this.state.currentElement);
+      this.state.currentElement = null;
+    }
+    this.state.isDrawing = false;
+  }
+
+  protected cancelElement(): void {
+    // Simply clear the current element without calling onElementComplete
+    this.state.currentElement = null;
+    this.state.isDrawing = false;
   }
 
   // Cursor management
