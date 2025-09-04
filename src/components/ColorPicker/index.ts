@@ -3,4 +3,4 @@
 // ============================================================================
 
 export { default as ColorPicker } from "./ColorPicker";
-export type { ColorPickerProps } from "./ColorPicker";
+export type { ColorPickerProps, ColorPickerMode } from "./ColorPicker";

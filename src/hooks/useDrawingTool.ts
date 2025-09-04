@@ -21,11 +21,11 @@ import {
   selectShapeTool,
 } from "../features/tools/selectors";
 import { updatePage } from "../features/projects/reducer";
-import { setBrushColor } from "../features/tools/reducer";
+import { setBrushColor, setShapeFill } from "../features/tools/reducer";
 import { useCurrentProject } from "./useCurrentProject";
 import { usePageNavigation } from "./usePageNavigation";
 
-export const useDrawingTool = () => {
+export const useDrawingTool = (layerRef?: any) => {
   const dispatch = useDispatch();
   const currentTool = useSelector(selectCurrentTool);
   const brushToolConfig = useSelector(selectBrushTool);
@@ -112,9 +112,22 @@ export const useDrawingTool = () => {
   const onColorSampled = useCallback(
     (color: string) => {
       console.log("🎨 Color sampled:", color);
-      dispatch(setBrushColor(color));
+
+      // Update the appropriate color based on current tool
+      if (
+        currentTool === "rectangle" ||
+        currentTool === "circle" ||
+        currentTool === "triangle" ||
+        currentTool === "arrow"
+      ) {
+        // For shape tools, update the shape fill color
+        dispatch(setShapeFill(color));
+      } else {
+        // For brush and other tools, update brush color
+        dispatch(setBrushColor(color));
+      }
     },
-    [dispatch]
+    [dispatch, currentTool]
   );
 
   // Tool manager callbacks object with memoized functions
@@ -139,7 +152,7 @@ export const useDrawingTool = () => {
 
     // Create and register eyedropper tool
     eyedropperToolRef.current = new EyedropperTool(
-      {},
+      { layerRef },
       {
         onElementCreate,
         onElementUpdate,
@@ -195,6 +208,7 @@ export const useDrawingTool = () => {
     brushToolConfig,
     shapeToolConfig,
     currentTool,
+    layerRef,
   ]);
 
   // Note: Brush tool options and tool activation are handled in the main useEffect above

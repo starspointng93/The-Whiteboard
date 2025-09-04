@@ -2,7 +2,7 @@
 // COLOR PICKER COMPONENT
 // ============================================================================
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import {
   Box,
   Paper,
@@ -16,13 +16,23 @@ import {
 import {
   Palette as PaletteIcon,
   Colorize as EyedropperIcon,
+  FormatColorFill as FillIcon,
+  BorderColor as StrokeIcon,
 } from "@mui/icons-material";
 import { COLOR_PALETTE } from "../../constants";
+
+export type ColorPickerMode = "brush" | "shape-fill" | "shape-stroke";
 
 export interface ColorPickerProps {
   selectedColor: string;
   onColorChange: (color: string) => void;
   onEyedropperActivate?: () => void;
+  mode?: ColorPickerMode;
+  // Additional colors for shape mode
+  shapeFillColor?: string;
+  shapeStrokeColor?: string;
+  onShapeFillChange?: (color: string) => void;
+  onShapeStrokeChange?: (color: string) => void;
   size?: "small" | "medium" | "large";
   showEyedropper?: boolean;
   className?: string;
@@ -32,14 +42,34 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
   selectedColor,
   onColorChange,
   onEyedropperActivate,
+  mode = "brush",
+  shapeFillColor,
+  shapeStrokeColor,
+  onShapeFillChange,
+  onShapeStrokeChange,
   size = "medium",
   showEyedropper = true,
   className,
 }) => {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [customColor, setCustomColor] = useState(selectedColor);
+  const [activeShapeColorType, setActiveShapeColorType] = useState<
+    "fill" | "stroke"
+  >("fill");
 
   const isOpen = Boolean(anchorEl);
+  const isShapeMode = mode === "shape-fill" || mode === "shape-stroke";
+
+  // Determine current color based on mode
+  const currentColor = isShapeMode
+    ? (activeShapeColorType === "fill" ? shapeFillColor : shapeStrokeColor) ||
+      selectedColor
+    : selectedColor;
+
+  // Update custom color when current color changes
+  useEffect(() => {
+    setCustomColor(currentColor);
+  }, [currentColor]);
 
   const handleClick = useCallback((event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -51,20 +81,50 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 
   const handleColorSelect = useCallback(
     (color: string) => {
-      onColorChange(color);
+      if (isShapeMode) {
+        if (activeShapeColorType === "fill" && onShapeFillChange) {
+          onShapeFillChange(color);
+        } else if (activeShapeColorType === "stroke" && onShapeStrokeChange) {
+          onShapeStrokeChange(color);
+        }
+      } else {
+        onColorChange(color);
+      }
       setCustomColor(color);
       handleClose();
     },
-    [onColorChange, handleClose]
+    [
+      isShapeMode,
+      activeShapeColorType,
+      onShapeFillChange,
+      onShapeStrokeChange,
+      onColorChange,
+      handleClose,
+    ]
   );
 
   const handleCustomColorChange = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
       const color = event.target.value;
       setCustomColor(color);
-      onColorChange(color);
+
+      if (isShapeMode) {
+        if (activeShapeColorType === "fill" && onShapeFillChange) {
+          onShapeFillChange(color);
+        } else if (activeShapeColorType === "stroke" && onShapeStrokeChange) {
+          onShapeStrokeChange(color);
+        }
+      } else {
+        onColorChange(color);
+      }
     },
-    [onColorChange]
+    [
+      isShapeMode,
+      activeShapeColorType,
+      onShapeFillChange,
+      onShapeStrokeChange,
+      onColorChange,
+    ]
   );
 
   const handleEyedropper = useCallback(() => {
@@ -73,6 +133,10 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
     }
     handleClose();
   }, [onEyedropperActivate, handleClose]);
+
+  const handleShapeColorTypeToggle = useCallback(() => {
+    setActiveShapeColorType((prev) => (prev === "fill" ? "stroke" : "fill"));
+  }, []);
 
   const getButtonSize = () => {
     switch (size) {
@@ -89,7 +153,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 
   return (
     <>
-      <Tooltip title="Select Color">
+      <Tooltip title={isShapeMode ? "Shape Colors" : "Brush Color"}>
         <IconButton
           onClick={handleClick}
           className={className}
@@ -98,18 +162,66 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
             height: buttonSize,
             border: "2px solid",
             borderColor: "divider",
-            backgroundColor: selectedColor,
+            backgroundColor: isShapeMode ? "background.paper" : selectedColor,
+            position: "relative",
             "&:hover": {
               borderColor: "primary.main",
             },
           }}
         >
-          <PaletteIcon
-            sx={{
-              color: selectedColor === "#FFFFFF" ? "#000000" : "#FFFFFF",
-              fontSize: size === "small" ? 16 : size === "large" ? 24 : 20,
-            }}
-          />
+          {isShapeMode ? (
+            <>
+              {/* Fill color indicator (background) */}
+              <Box
+                sx={{
+                  position: "absolute",
+                  top: 4,
+                  left: 4,
+                  right: 4,
+                  bottom: 4,
+                  backgroundColor:
+                    shapeFillColor === "transparent"
+                      ? "transparent"
+                      : shapeFillColor,
+                  border:
+                    shapeFillColor === "transparent"
+                      ? "1px dashed rgba(0,0,0,0.3)"
+                      : "none",
+                  borderRadius: "4px",
+                }}
+              />
+              {/* Stroke color indicator (border) */}
+              <Box
+                sx={{
+                  position: "absolute",
+                  top: 2,
+                  left: 2,
+                  right: 2,
+                  bottom: 2,
+                  border: `2px solid ${shapeStrokeColor}`,
+                  borderRadius: "6px",
+                  pointerEvents: "none",
+                }}
+              />
+              {/* Icon overlay */}
+              <PaletteIcon
+                sx={{
+                  position: "relative",
+                  zIndex: 1,
+                  color: "rgba(255, 255, 255, 0.9)",
+                  filter: "drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.8))",
+                  fontSize: size === "small" ? 16 : size === "large" ? 24 : 20,
+                }}
+              />
+            </>
+          ) : (
+            <PaletteIcon
+              sx={{
+                color: selectedColor === "#FFFFFF" ? "#000000" : "#FFFFFF",
+                fontSize: size === "small" ? 16 : size === "large" ? 24 : 20,
+              }}
+            />
+          )}
         </IconButton>
       </Tooltip>
 
@@ -128,8 +240,90 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
       >
         <Paper sx={{ p: 2, maxWidth: 280 }}>
           <Typography variant="subtitle2" sx={{ mb: 2 }}>
-            Select Color
+            {isShapeMode ? "Shape Colors" : "Brush Color"}
           </Typography>
+
+          {/* Shape Mode Toggle */}
+          {isShapeMode && (
+            <Box sx={{ mb: 2 }}>
+              <Box
+                sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}
+              >
+                <IconButton
+                  onClick={handleShapeColorTypeToggle}
+                  size="small"
+                  sx={{
+                    border: "1px solid",
+                    borderColor:
+                      activeShapeColorType === "fill"
+                        ? "primary.main"
+                        : "divider",
+                    backgroundColor:
+                      activeShapeColorType === "fill"
+                        ? "primary.light"
+                        : "transparent",
+                  }}
+                >
+                  <FillIcon fontSize="small" />
+                </IconButton>
+                <Typography variant="body2">Fill</Typography>
+
+                <IconButton
+                  onClick={handleShapeColorTypeToggle}
+                  size="small"
+                  sx={{
+                    border: "1px solid",
+                    borderColor:
+                      activeShapeColorType === "stroke"
+                        ? "primary.main"
+                        : "divider",
+                    backgroundColor:
+                      activeShapeColorType === "stroke"
+                        ? "primary.light"
+                        : "transparent",
+                  }}
+                >
+                  <StrokeIcon fontSize="small" />
+                </IconButton>
+                <Typography variant="body2">Stroke</Typography>
+              </Box>
+
+              {/* Transparent option for fill */}
+              {activeShapeColorType === "fill" && (
+                <Box sx={{ mb: 1 }}>
+                  <IconButton
+                    onClick={() => handleColorSelect("transparent")}
+                    size="small"
+                    sx={{
+                      border: "1px solid",
+                      borderColor:
+                        shapeFillColor === "transparent"
+                          ? "primary.main"
+                          : "divider",
+                      backgroundColor:
+                        shapeFillColor === "transparent"
+                          ? "primary.light"
+                          : "transparent",
+                      width: 32,
+                      height: 32,
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        width: 16,
+                        height: 16,
+                        border: "1px dashed rgba(0,0,0,0.5)",
+                        borderRadius: "2px",
+                      }}
+                    />
+                  </IconButton>
+                  <Typography variant="caption" sx={{ ml: 1 }}>
+                    No Fill
+                  </Typography>
+                </Box>
+              )}
+            </Box>
+          )}
 
           {/* Color Palette Grid */}
           <Grid container spacing={0.5} sx={{ mb: 2 }}>
@@ -149,7 +343,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
                       borderColor: "primary.main",
                       borderWidth: 2,
                     },
-                    ...(selectedColor === color && {
+                    ...(currentColor === color && {
                       borderColor: "primary.main",
                       borderWidth: 2,
                     }),

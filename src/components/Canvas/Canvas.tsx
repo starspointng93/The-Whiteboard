@@ -20,6 +20,7 @@ export interface CanvasProps {
 
 const Canvas: React.FC<CanvasProps> = ({ className }) => {
   const stageRef = useRef<any>(null);
+  const layerRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Canvas state and controls
@@ -53,7 +54,7 @@ const Canvas: React.FC<CanvasProps> = ({ className }) => {
     handlePointerUp: handleToolPointerUp,
     handleKeyDown: handleToolKeyDown,
     getCurrentCursor: getToolCursor,
-  } = useDrawingTool();
+  } = useDrawingTool(layerRef);
 
   // Local state for container dimensions
   const [containerSize, setContainerSize] = useState<Size>({
@@ -499,7 +500,7 @@ const Canvas: React.FC<CanvasProps> = ({ className }) => {
         onWheel={handleWheel}
         draggable={false}
       >
-        <Layer>
+        <Layer ref={layerRef}>
           {/* Grid */}
           {renderGrid()}
 

@@ -36,6 +36,8 @@ import {
   setBrushColor,
   setBrushStrokeWidth,
   setShapeType,
+  setShapeFill,
+  setShapeStroke,
 } from "../../features/tools/reducer";
 import {
   selectCurrentTool,
@@ -96,6 +98,15 @@ const Toolbar: React.FC<ToolbarProps> = ({
   const handleShapeToolSelect = (shapeType: typeof shapeTool.shapeType) => {
     dispatch(setShapeType(shapeType));
     dispatch(setCurrentTool(shapeType)); // Use shape type as tool type
+  };
+
+  // Shape color change handlers
+  const handleShapeFillChange = (color: string) => {
+    dispatch(setShapeFill(color));
+  };
+
+  const handleShapeStrokeChange = (color: string) => {
+    dispatch(setShapeStroke(color));
   };
 
   // Eyedropper activation handler
@@ -384,6 +395,18 @@ const Toolbar: React.FC<ToolbarProps> = ({
               selectedColor={brushTool.color}
               onColorChange={handleColorChange}
               onEyedropperActivate={handleEyedropperActivate}
+              mode={
+                currentTool === "rectangle" ||
+                currentTool === "circle" ||
+                currentTool === "triangle" ||
+                currentTool === "arrow"
+                  ? "shape-fill"
+                  : "brush"
+              }
+              shapeFillColor={shapeTool.fill}
+              shapeStrokeColor={shapeTool.stroke}
+              onShapeFillChange={handleShapeFillChange}
+              onShapeStrokeChange={handleShapeStrokeChange}
               size={compact ? "small" : "medium"}
             />
 
